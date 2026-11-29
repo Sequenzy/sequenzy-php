@@ -8,10 +8,10 @@ use Sequenzy\Core\Json\JsonProperty;
 class RenderEmailResponseEntity extends JsonSerializableType
 {
     /**
-     * @var string $id
+     * @var ?string $id
      */
     #[JsonProperty('id')]
-    public string $id;
+    public ?string $id;
 
     /**
      * @var value-of<RenderEmailResponseEntityType> $type
@@ -27,15 +27,15 @@ class RenderEmailResponseEntity extends JsonSerializableType
 
     /**
      * @param array{
-     *   id: string,
      *   type: value-of<RenderEmailResponseEntityType>,
+     *   id?: ?string,
      *   variantId?: ?string,
      * } $values
      */
     public function __construct(
         array $values,
     ) {
-        $this->id = $values['id'];
+        $this->id = $values['id'] ?? null;
         $this->type = $values['type'];
         $this->variantId = $values['variantId'] ?? null;
     }

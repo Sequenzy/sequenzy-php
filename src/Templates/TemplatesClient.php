@@ -27,6 +27,7 @@ use Sequenzy\Templates\Requests\PreviewFromExampleTemplatesRequest;
 use Sequenzy\Templates\Types\PreviewFromExampleTemplatesResponse;
 use Sequenzy\Templates\Requests\RenderTemplatesRequest;
 use Sequenzy\Types\RenderEmailResponse;
+use Sequenzy\Templates\Requests\RenderInlineTemplateRequest;
 use Sequenzy\Templates\Types\RevokeShareLinkTemplatesResponse;
 use Sequenzy\Templates\Requests\SetLocalizationTemplatesRequest;
 use Sequenzy\Templates\Types\SetLocalizationTemplatesResponse;
@@ -629,6 +630,62 @@ class TemplatesClient
                     path: "templates/{$templateId}/render",
                     method: HttpMethod::POST,
                     body: $request->body,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return RenderEmailResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Render unsaved Sequenzy email blocks or raw HTML to email-safe HTML without creating or updating a template. Read-only: requires templates:read (plus subscribers:read when subscriberId is passed) and never saves or sends anything.
+     *
+     * Example:
+     * ```php
+     * $client->templates->renderBlocks(
+     *     new RenderInlineTemplateRequest([]),
+     * );
+     * ```
+     *
+     * @param RenderInlineTemplateRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?RenderEmailResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function renderBlocks(RenderInlineTemplateRequest $request = new RenderInlineTemplateRequest(), ?array $options = null): ?RenderEmailResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "templates/render",
+                    method: HttpMethod::POST,
+                    body: $request,
                 ),
                 $options,
             );

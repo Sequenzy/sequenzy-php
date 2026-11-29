@@ -34748,6 +34748,158 @@ $client->templates->render(
 </dl>
 </details>
 
+<details><summary><code>$client-&gt;templates-&gt;renderBlocks($request) -> ?RenderEmailResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Render unsaved Sequenzy email blocks or raw HTML to email-safe HTML without creating or updating a template. Read-only: requires templates:read (plus subscribers:read when subscriberId is passed) and never saves or sends anything.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->templates->renderBlocks(
+    new RenderInlineTemplateRequest([]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$blocks:** `?array` — Sequenzy email block JSON array to render. Mutually exclusive with html.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$emailDirection:** `?string` — Optional text direction (ltr or rtl). Omit or pass null to use the company's email direction.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$emailTheme:** `?array` — Optional full or partial emailTheme override. Omit or pass null to use the company's email theme.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$fontFamily:** `?string` — Optional font family override. Omit or pass null to use the company's font family.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$html:** `?string` — Raw HTML email content to render. Mutually exclusive with blocks.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$isTransactional:** `?bool` — When true, omits the unsubscribe footer and treats variables as transactional sender variables, matching transactional email sends.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$locale:** `?string` — Locale code used for date/number formatting and company footer localization. Defaults to the company's language or en.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$previewText:** `?string` — Optional inbox preview text.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$subject:** `?string` — Optional subject line. Merge tags are resolved and returned in subject.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$subscriber:** `?RenderInlineTemplateRequestSubscriber` — Personalize as an ad-hoc contact. Mutually exclusive with subscriberId.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$subscriberId:** `?string` — Personalize as this stored subscriber. Mutually exclusive with subscriber. The rendered HTML then carries that subscriber's details, so this field additionally requires the subscribers:read scope.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$tracking:** `?bool` — Apply the company's auto-UTM link decoration as a real send would. Per-send click redirects and the open pixel need a real email send record and are never present in a render.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$variables:** `?array` — Extra merge variables layered over the contact's attributes.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>$client-&gt;templates-&gt;revokeShareLink($templateId) -> ?RevokeShareLinkTemplatesResponse</code></summary>
 <dl>
 <dd>

@@ -69,6 +69,12 @@ class RenderEmailResponse extends JsonSerializableType
     public array $unresolvedMergeTags;
 
     /**
+     * @var ?array<string> $warnings Non-fatal warnings about unknown, ignored, or repeated fields in inline blocks input, present only when warnings were detected.
+     */
+    #[JsonProperty('warnings'), ArrayType(['string'])]
+    public ?array $warnings;
+
+    /**
      * @param array{
      *   entity: RenderEmailResponseEntity,
      *   html: string,
@@ -80,6 +86,7 @@ class RenderEmailResponse extends JsonSerializableType
      *   unevaluatedConditions: array<RenderEmailResponseUnevaluatedConditionsItem>,
      *   unresolvedMergeTags: array<RenderEmailResponseUnresolvedMergeTagsItem>,
      *   previewText?: ?string,
+     *   warnings?: ?array<string>,
      * } $values
      */
     public function __construct(
@@ -95,6 +102,7 @@ class RenderEmailResponse extends JsonSerializableType
         $this->trackingApplied = $values['trackingApplied'];
         $this->unevaluatedConditions = $values['unevaluatedConditions'];
         $this->unresolvedMergeTags = $values['unresolvedMergeTags'];
+        $this->warnings = $values['warnings'] ?? null;
     }
 
     /**
