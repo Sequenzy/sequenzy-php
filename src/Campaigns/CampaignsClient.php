@@ -54,6 +54,8 @@ use Sequenzy\Campaigns\Types\ResendToNonOpenersCampaignsResponse;
 use Sequenzy\Campaigns\Requests\ResumeCampaignsRequest;
 use Sequenzy\Campaigns\Types\ResumeCampaignsResponse;
 use Sequenzy\Campaigns\Types\RevokeShareLinkCampaignsResponse;
+use Sequenzy\Campaigns\Requests\SaveAudienceAsSegmentCampaignsRequest;
+use Sequenzy\Campaigns\Types\SaveAudienceAsSegmentCampaignsResponse;
 use Sequenzy\Campaigns\Requests\ScheduleCampaignsRequest;
 use Sequenzy\Campaigns\Types\ScheduleCampaignsResponse;
 use Sequenzy\Campaigns\Requests\SendTestCampaignsRequest;
@@ -1837,6 +1839,64 @@ class CampaignsClient
                     return null;
                 }
                 return RevokeShareLinkCampaignsResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Converts a campaign's non-trivial audience rules (custom filters, multi-list or multi-segment rules, invertible exclusions, and resend non-opener exclusions) into a saved dynamic segment. Refuses trivial audiences (all active subscribers, a single list, or a single existing segment) and exclusions whose operators cannot be inverted losslessly. Manual contact additions and removals are omitted. Requires campaigns:read and segments:write.
+     *
+     * Example:
+     * ```php
+     * $client->campaigns->saveAudienceAsSegment(
+     *     'campaignId',
+     *     new SaveAudienceAsSegmentCampaignsRequest([]),
+     * );
+     * ```
+     *
+     * @param string $campaignId Campaign ID
+     * @param SaveAudienceAsSegmentCampaignsRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?SaveAudienceAsSegmentCampaignsResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function saveAudienceAsSegment(string $campaignId, SaveAudienceAsSegmentCampaignsRequest $request = new SaveAudienceAsSegmentCampaignsRequest(), ?array $options = null): ?SaveAudienceAsSegmentCampaignsResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "campaigns/{$campaignId}/save-segment",
+                    method: HttpMethod::POST,
+                    body: $request,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return SaveAudienceAsSegmentCampaignsResponse::fromJson($json);
             }
         } catch (JsonException $e) {
             throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
