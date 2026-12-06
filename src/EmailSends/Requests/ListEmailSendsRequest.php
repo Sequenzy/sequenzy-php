@@ -32,6 +32,11 @@ class ListEmailSendsRequest extends JsonSerializableType
     public ?string $campaignId;
 
     /**
+     * @var ?bool $captured Filter by captured (non-delivered sink/test) sends. Pass true for captured sends only, or false to exclude them.
+     */
+    public ?bool $captured;
+
+    /**
      * @var ?int $days
      */
     public ?int $days;
@@ -112,6 +117,7 @@ class ListEmailSendsRequest extends JsonSerializableType
      *   automationNodeId?: ?string,
      *   bounceType?: ?value-of<ListEmailSendsRequestBounceType>,
      *   campaignId?: ?string,
+     *   captured?: ?bool,
      *   days?: ?int,
      *   emailType?: ?value-of<ListEmailSendsRequestEmailType>,
      *   limit?: ?int,
@@ -136,6 +142,7 @@ class ListEmailSendsRequest extends JsonSerializableType
         $this->automationNodeId = $values['automationNodeId'] ?? null;
         $this->bounceType = $values['bounceType'] ?? null;
         $this->campaignId = $values['campaignId'] ?? null;
+        $this->captured = $values['captured'] ?? null;
         $this->days = $values['days'] ?? null;
         $this->emailType = $values['emailType'] ?? null;
         $this->limit = $values['limit'] ?? null;

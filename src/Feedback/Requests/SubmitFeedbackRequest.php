@@ -24,6 +24,12 @@ class SubmitFeedbackRequest extends JsonSerializableType
     public ?string $category;
 
     /**
+     * @var ?string $clientFamily Optional client family label (for example, claude-code, cursor, cli).
+     */
+    #[JsonProperty('clientFamily')]
+    public ?string $clientFamily;
+
+    /**
      * @var ?string $context Optional description of what you were trying to accomplish when you hit the gap.
      */
     #[JsonProperty('context')]
@@ -40,6 +46,12 @@ class SubmitFeedbackRequest extends JsonSerializableType
      */
     #[JsonProperty('message')]
     public string $message;
+
+    /**
+     * @var ?string $profile Optional MCP profile name that originated the feedback (for example, standard).
+     */
+    #[JsonProperty('profile')]
+    public ?string $profile;
 
     /**
      * @var ?array<string> $resourceIds IDs of the affected resources so the team can correlate the report with server logs.
@@ -70,8 +82,10 @@ class SubmitFeedbackRequest extends JsonSerializableType
      *   message: string,
      *   actual?: ?string,
      *   category?: ?value-of<SubmitFeedbackRequestCategory>,
+     *   clientFamily?: ?string,
      *   context?: ?string,
      *   expected?: ?string,
+     *   profile?: ?string,
      *   resourceIds?: ?array<string>,
      *   source?: ?value-of<SubmitFeedbackRequestSource>,
      *   toolCalls?: ?array<SubmitFeedbackRequestToolCallsItem>,
@@ -83,9 +97,11 @@ class SubmitFeedbackRequest extends JsonSerializableType
     ) {
         $this->actual = $values['actual'] ?? null;
         $this->category = $values['category'] ?? null;
+        $this->clientFamily = $values['clientFamily'] ?? null;
         $this->context = $values['context'] ?? null;
         $this->expected = $values['expected'] ?? null;
         $this->message = $values['message'];
+        $this->profile = $values['profile'] ?? null;
         $this->resourceIds = $values['resourceIds'] ?? null;
         $this->source = $values['source'] ?? null;
         $this->toolCalls = $values['toolCalls'] ?? null;

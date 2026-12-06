@@ -53,6 +53,7 @@ class ListEmailSendsResponseEmailSendsItem extends JsonSerializableType
      *   bounceType?: ?string,
      *   campaign?: ?EmailSendCampaign,
      *   campaignId?: ?string,
+     *   captured?: ?bool,
      *   clickedAt?: ?DateTime,
      *   companyId?: ?string,
      *   complainedAt?: ?DateTime,
@@ -60,6 +61,7 @@ class ListEmailSendsResponseEmailSendsItem extends JsonSerializableType
      *   createdAt?: ?DateTime,
      *   deliveredAt?: ?DateTime,
      *   emailBody?: ?string,
+     *   emailText?: ?string,
      *   emailType?: ?value-of<EmailSendEmailType>,
      *   errorMessage?: ?string,
      *   id?: ?string,
@@ -108,6 +110,7 @@ class ListEmailSendsResponseEmailSendsItem extends JsonSerializableType
         $this->bounceType = $values['bounceType'] ?? null;
         $this->campaign = $values['campaign'] ?? null;
         $this->campaignId = $values['campaignId'] ?? null;
+        $this->captured = $values['captured'] ?? null;
         $this->clickedAt = $values['clickedAt'] ?? null;
         $this->companyId = $values['companyId'] ?? null;
         $this->complainedAt = $values['complainedAt'] ?? null;
@@ -115,6 +118,7 @@ class ListEmailSendsResponseEmailSendsItem extends JsonSerializableType
         $this->createdAt = $values['createdAt'] ?? null;
         $this->deliveredAt = $values['deliveredAt'] ?? null;
         $this->emailBody = $values['emailBody'] ?? null;
+        $this->emailText = $values['emailText'] ?? null;
         $this->emailType = $values['emailType'] ?? null;
         $this->errorMessage = $values['errorMessage'] ?? null;
         $this->id = $values['id'] ?? null;

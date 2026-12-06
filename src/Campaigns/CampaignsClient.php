@@ -48,6 +48,7 @@ use Sequenzy\Campaigns\Types\ListVariationsCampaignsResponse;
 use Sequenzy\Campaigns\Types\PauseCampaignsResponse;
 use Sequenzy\Campaigns\Requests\PreviewComputedDataCampaignsRequest;
 use Sequenzy\Campaigns\Types\PreviewComputedDataCampaignsResponse;
+use Sequenzy\Campaigns\Types\PublishToPublicArchiveCampaignsResponse;
 use Sequenzy\Campaigns\Requests\RenderCampaignsRequest;
 use Sequenzy\Types\RenderEmailResponse;
 use Sequenzy\Campaigns\Types\ResendToNonOpenersCampaignsResponse;
@@ -58,8 +59,11 @@ use Sequenzy\Campaigns\Requests\SaveAudienceAsSegmentCampaignsRequest;
 use Sequenzy\Campaigns\Types\SaveAudienceAsSegmentCampaignsResponse;
 use Sequenzy\Campaigns\Requests\ScheduleCampaignsRequest;
 use Sequenzy\Campaigns\Types\ScheduleCampaignsResponse;
+use Sequenzy\Campaigns\Requests\SendCampaignsRequest;
+use Sequenzy\Campaigns\Types\SendCampaignsResponse;
 use Sequenzy\Campaigns\Requests\SendTestCampaignsRequest;
 use Sequenzy\Campaigns\Types\SendTestCampaignsResponse;
+use Sequenzy\Campaigns\Types\UnpublishFromPublicArchiveCampaignsResponse;
 use Sequenzy\Campaigns\Types\UnscheduleCampaignsResponse;
 use Sequenzy\Campaigns\Requests\UpdateCampaignsRequest;
 use Sequenzy\Campaigns\Types\UpdateCampaignsResponse;
@@ -1568,6 +1572,61 @@ class CampaignsClient
     }
 
     /**
+     * Publishes a sent email campaign to the public newsletter archive. Imported historical campaigns (status sent) are listed under their original send date. The issue's URL slug is created from the subject on first publish and reused when you republish. Idempotent. Sent email campaigns with a send date only; drafts, scheduled, recurring or RSS templates, cancelled, rejected and non-email campaigns return 400. Requires the campaigns:write scope.
+     *
+     * Example:
+     * ```php
+     * $client->campaigns->publishToPublicArchive(
+     *     'campaignId',
+     * );
+     * ```
+     *
+     * @param string $campaignId Campaign ID
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?PublishToPublicArchiveCampaignsResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function publishToPublicArchive(string $campaignId, ?array $options = null): ?PublishToPublicArchiveCampaignsResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "campaigns/{$campaignId}/public-archive",
+                    method: HttpMethod::POST,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return PublishToPublicArchiveCampaignsResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
      * Render a campaign to the exact email-safe HTML that would be sent, for embedding a visual preview. Read-only: this never sends or modifies anything, and uses POST only so personalization input can travel in a request body.
      *
      * Example:
@@ -1974,6 +2033,64 @@ class CampaignsClient
     }
 
     /**
+     * Queues a draft campaign (or a campaign scheduled more than 60 seconds in the future) for immediate delivery. Requires campaigns:send and a verified sending domain. Campaigns that require safety review return 200 with campaign.status set to waiting_approval. Returns 409 ALREADY_QUEUED if the campaign is already scheduled within 60 seconds or sending.
+     *
+     * Example:
+     * ```php
+     * $client->campaigns->send(
+     *     'campaignId',
+     *     new SendCampaignsRequest([]),
+     * );
+     * ```
+     *
+     * @param string $campaignId Campaign ID
+     * @param SendCampaignsRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?SendCampaignsResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function send(string $campaignId, SendCampaignsRequest $request = new SendCampaignsRequest(), ?array $options = null): ?SendCampaignsResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "campaigns/{$campaignId}/send",
+                    method: HttpMethod::POST,
+                    body: $request,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return SendCampaignsResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
      * Queues a test send for a campaign and returns a durable email send ID for delivery-status inspection.
      *
      * Example:
@@ -2020,6 +2137,61 @@ class CampaignsClient
                     return null;
                 }
                 return SendTestCampaignsResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Removes the campaign from the public newsletter archive. The page returns 404 once the CDN cache expires, within 60 seconds. The issue's URL slug is kept, so publishing again restores the same URL. Idempotent. Requires the campaigns:write scope.
+     *
+     * Example:
+     * ```php
+     * $client->campaigns->unpublishFromPublicArchive(
+     *     'campaignId',
+     * );
+     * ```
+     *
+     * @param string $campaignId Campaign ID
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?UnpublishFromPublicArchiveCampaignsResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function unpublishFromPublicArchive(string $campaignId, ?array $options = null): ?UnpublishFromPublicArchiveCampaignsResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "campaigns/{$campaignId}/public-archive",
+                    method: HttpMethod::DELETE,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return UnpublishFromPublicArchiveCampaignsResponse::fromJson($json);
             }
         } catch (JsonException $e) {
             throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);

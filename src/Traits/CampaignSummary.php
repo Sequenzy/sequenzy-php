@@ -11,6 +11,8 @@ use Sequenzy\Core\Types\Date;
 use Sequenzy\Core\Types\ArrayType;
 
 /**
+ * @property ?bool $archiveLive
+ * @property ?string $archiveUrl
  * @property ?DateTime $createdAt
  * @property ?string $emailId
  * @property ?value-of<EmailPreset> $emailPreset
@@ -19,6 +21,7 @@ use Sequenzy\Core\Types\ArrayType;
  * @property ?array<string> $labels
  * @property ?int $maxRecipients
  * @property ?string $name
+ * @property ?bool $publicArchive
  * @property ?string $rejectionComment
  * @property ?DateTime $scheduledAt
  * @property ?string $scheduledTimezone
@@ -34,6 +37,18 @@ use Sequenzy\Core\Types\ArrayType;
  */
 trait CampaignSummary
 {
+    /**
+     * @var ?bool $archiveLive True while the company archive is enabled, the campaign is published, and it is a sent email campaign. It does not reflect account standing, which the public page also needs.
+     */
+    #[JsonProperty('archiveLive')]
+    public ?bool $archiveLive;
+
+    /**
+     * @var ?string $archiveUrl Where the issue is or will be listed in the public archive. Null when the campaign is not published.
+     */
+    #[JsonProperty('archiveUrl')]
+    public ?string $archiveUrl;
+
     /**
      * @var ?DateTime $createdAt
      */
@@ -81,6 +96,12 @@ trait CampaignSummary
      */
     #[JsonProperty('name')]
     public ?string $name;
+
+    /**
+     * @var ?bool $publicArchive Whether the campaign is published to the public newsletter archive. Change it with POST or DELETE /campaigns/{campaignId}/public-archive.
+     */
+    #[JsonProperty('publicArchive')]
+    public ?bool $publicArchive;
 
     /**
      * @var ?string $rejectionComment Reviewer feedback when the campaign status is rejected. Stays null while a campaign is still in waiting_approval.

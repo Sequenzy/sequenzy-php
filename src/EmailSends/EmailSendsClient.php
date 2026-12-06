@@ -145,6 +145,9 @@ class EmailSendsClient
         if ($request->campaignId != null) {
             $query['campaignId'] = $request->campaignId;
         }
+        if ($request->captured != null) {
+            $query['captured'] = $request->captured;
+        }
         if ($request->days != null) {
             $query['days'] = $request->days;
         }

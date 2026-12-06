@@ -4,6 +4,7 @@ namespace Sequenzy\TrackingDomain;
 
 use Psr\Http\Client\ClientInterface;
 use Sequenzy\Core\Client\RawClient;
+use Sequenzy\TrackingDomain\Requests\GetTrackingDomainRequest;
 use Sequenzy\TrackingDomain\Types\GetTrackingDomainResponse;
 use Sequenzy\Exceptions\SequenzyException;
 use Sequenzy\Exceptions\SequenzyApiException;
@@ -12,9 +13,11 @@ use Sequenzy\Environments;
 use Sequenzy\Core\Client\HttpMethod;
 use JsonException;
 use Psr\Http\Client\ClientExceptionInterface;
+use Sequenzy\TrackingDomain\Requests\RemoveTrackingDomainRequest;
 use Sequenzy\TrackingDomain\Types\RemoveTrackingDomainResponse;
 use Sequenzy\TrackingDomain\Requests\SetTrackingDomainRequest;
 use Sequenzy\TrackingDomain\Types\SetTrackingDomainResponse;
+use Sequenzy\TrackingDomain\Requests\VerifyTrackingDomainRequest;
 use Sequenzy\TrackingDomain\Types\VerifyTrackingDomainResponse;
 
 class TrackingDomainClient
@@ -54,13 +57,16 @@ class TrackingDomainClient
     }
 
     /**
-     * Returns the company tracking domain every sending domain uses for tracked links and opens, or null when links use the shared Sequenzy tracking domain. Requires the account:read scope.
+     * Returns the workspace default tracking domain (or the tracking domain resolved for a specific sendingDomain), plus all active workspace tracking domains and per-sending-domain mappings. Requires the account:read scope.
      *
      * Example:
      * ```php
-     * $client->trackingDomain->getTrackingDomain();
+     * $client->trackingDomain->getTrackingDomain(
+     *     new GetTrackingDomainRequest([]),
+     * );
      * ```
      *
+     * @param GetTrackingDomainRequest $request
      * @param ?array{
      *   baseUrl?: string,
      *   maxRetries?: int,
@@ -73,15 +79,20 @@ class TrackingDomainClient
      * @throws SequenzyException
      * @throws SequenzyApiException
      */
-    public function getTrackingDomain(?array $options = null): ?GetTrackingDomainResponse
+    public function getTrackingDomain(GetTrackingDomainRequest $request = new GetTrackingDomainRequest(), ?array $options = null): ?GetTrackingDomainResponse
     {
         $options = array_merge($this->options, $options ?? []);
+        $query = [];
+        if ($request->sendingDomain != null) {
+            $query['sendingDomain'] = $request->sendingDomain;
+        }
         try {
             $response = $this->client->sendRequest(
                 new JsonApiRequest(
                     baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
                     path: "tracking-domain",
                     method: HttpMethod::GET,
+                    query: $query,
                 ),
                 $options,
             );
@@ -106,13 +117,16 @@ class TrackingDomainClient
     }
 
     /**
-     * Removes the company tracking domain. New emails use the shared Sequenzy tracking domain, and links and images in emails already sent through the removed domain stop working. Removing when none is set succeeds with removed false. Requires the companies:manage scope plus owner or admin access.
+     * Removes the workspace default tracking domain, or the tracking domain matching sendingDomain or domain query parameters. New emails for affected sending domains use the shared Sequenzy tracking domain, and links and images in emails already sent through the removed domain stop working. Removing when none is set succeeds with removed false. Requires the companies:manage scope plus owner or admin access.
      *
      * Example:
      * ```php
-     * $client->trackingDomain->removeTrackingDomain();
+     * $client->trackingDomain->removeTrackingDomain(
+     *     new RemoveTrackingDomainRequest([]),
+     * );
      * ```
      *
+     * @param RemoveTrackingDomainRequest $request
      * @param ?array{
      *   baseUrl?: string,
      *   maxRetries?: int,
@@ -125,15 +139,23 @@ class TrackingDomainClient
      * @throws SequenzyException
      * @throws SequenzyApiException
      */
-    public function removeTrackingDomain(?array $options = null): ?RemoveTrackingDomainResponse
+    public function removeTrackingDomain(RemoveTrackingDomainRequest $request = new RemoveTrackingDomainRequest(), ?array $options = null): ?RemoveTrackingDomainResponse
     {
         $options = array_merge($this->options, $options ?? []);
+        $query = [];
+        if ($request->domain != null) {
+            $query['domain'] = $request->domain;
+        }
+        if ($request->sendingDomain != null) {
+            $query['sendingDomain'] = $request->sendingDomain;
+        }
         try {
             $response = $this->client->sendRequest(
                 new JsonApiRequest(
                     baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
                     path: "tracking-domain",
                     method: HttpMethod::DELETE,
+                    query: $query,
                 ),
                 $options,
             );
@@ -158,14 +180,12 @@ class TrackingDomainClient
     }
 
     /**
-     * Sets or changes the company tracking domain. Any subdomain the caller controls works, including one on a root other than the sending domains; a bare registrable domain is rejected because it cannot hold a CNAME. Publish the returned cnameRecord. Sending never waits for it; new emails use the shared Sequenzy tracking domain until it verifies. Saving the current hostname again only rechecks it. Changing the hostname keeps the previous one serving links in emails already sent while its old CNAME stays. Requires the companies:manage scope plus owner or admin access.
+     * Sets or changes the workspace default tracking domain, or configures a specific sendingDomain override (including switching that sending domain to Sequenzy's shared tracking domain with useShared). Any subdomain the caller controls works; a bare registrable domain is rejected because it cannot hold a CNAME. Publish the returned cnameRecord. Sending never waits for it; new emails use the shared Sequenzy tracking domain until it verifies. Saving the current hostname again only rechecks it. Changing the hostname keeps the previous one serving links in emails already sent while its old CNAME stays. Requires the companies:manage scope plus owner or admin access.
      *
      * Example:
      * ```php
      * $client->trackingDomain->setTrackingDomain(
-     *     new SetTrackingDomainRequest([
-     *         'domain' => 'domain',
-     *     ]),
+     *     new SetTrackingDomainRequest([]),
      * );
      * ```
      *
@@ -182,7 +202,7 @@ class TrackingDomainClient
      * @throws SequenzyException
      * @throws SequenzyApiException
      */
-    public function setTrackingDomain(SetTrackingDomainRequest $request, ?array $options = null): ?SetTrackingDomainResponse
+    public function setTrackingDomain(SetTrackingDomainRequest $request = new SetTrackingDomainRequest(), ?array $options = null): ?SetTrackingDomainResponse
     {
         $options = array_merge($this->options, $options ?? []);
         try {
@@ -216,13 +236,16 @@ class TrackingDomainClient
     }
 
     /**
-     * Checks the company tracking domain's CNAME and HTTPS certificate now instead of waiting for the automatic checks. Requires the companies:manage scope plus owner or admin access.
+     * Checks a tracking domain's CNAME and HTTPS certificate now instead of waiting for automatic checks. Defaults to the workspace default tracking domain unless sendingDomain or domain is provided. Requires the companies:manage scope plus owner or admin access.
      *
      * Example:
      * ```php
-     * $client->trackingDomain->verifyTrackingDomain();
+     * $client->trackingDomain->verifyTrackingDomain(
+     *     new VerifyTrackingDomainRequest([]),
+     * );
      * ```
      *
+     * @param VerifyTrackingDomainRequest $request
      * @param ?array{
      *   baseUrl?: string,
      *   maxRetries?: int,
@@ -235,15 +258,24 @@ class TrackingDomainClient
      * @throws SequenzyException
      * @throws SequenzyApiException
      */
-    public function verifyTrackingDomain(?array $options = null): ?VerifyTrackingDomainResponse
+    public function verifyTrackingDomain(VerifyTrackingDomainRequest $request = new VerifyTrackingDomainRequest(), ?array $options = null): ?VerifyTrackingDomainResponse
     {
         $options = array_merge($this->options, $options ?? []);
+        $query = [];
+        if ($request->domain != null) {
+            $query['domain'] = $request->domain;
+        }
+        if ($request->sendingDomain != null) {
+            $query['sendingDomain'] = $request->sendingDomain;
+        }
         try {
             $response = $this->client->sendRequest(
                 new JsonApiRequest(
                     baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
                     path: "tracking-domain/verify",
                     method: HttpMethod::POST,
+                    query: $query,
+                    body: $request,
                 ),
                 $options,
             );

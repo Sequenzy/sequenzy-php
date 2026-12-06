@@ -18,6 +18,12 @@ class SendTransactionalResponseZero extends JsonSerializableType
     public ?array $bcc;
 
     /**
+     * @var ?bool $captured True when the email was captured instead of delivered (deliver false or every recipient at sink.sequenzy.com). Omitted for delivered sends.
+     */
+    #[JsonProperty('captured')]
+    public ?bool $captured;
+
+    /**
      * @var ?array<string> $cc Deduplicated CC recipients; omitted when empty.
      */
     #[JsonProperty('cc'), ArrayType(['string'])]
@@ -83,6 +89,7 @@ class SendTransactionalResponseZero extends JsonSerializableType
     /**
      * @param array{
      *   bcc?: ?array<string>,
+     *   captured?: ?bool,
      *   cc?: ?array<string>,
      *   diagnostics?: ?TransactionalSendDiagnostics,
      *   emailSendId?: ?string,
@@ -102,6 +109,7 @@ class SendTransactionalResponseZero extends JsonSerializableType
         array $values = [],
     ) {
         $this->bcc = $values['bcc'] ?? null;
+        $this->captured = $values['captured'] ?? null;
         $this->cc = $values['cc'] ?? null;
         $this->diagnostics = $values['diagnostics'] ?? null;
         $this->emailSendId = $values['emailSendId'] ?? null;

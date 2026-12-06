@@ -122,6 +122,8 @@ class CampaignDetail extends JsonSerializableType
 
     /**
      * @param array{
+     *   archiveLive?: ?bool,
+     *   archiveUrl?: ?string,
      *   createdAt?: ?DateTime,
      *   emailId?: ?string,
      *   emailPreset?: ?value-of<EmailPreset>,
@@ -130,6 +132,7 @@ class CampaignDetail extends JsonSerializableType
      *   labels?: ?array<string>,
      *   maxRecipients?: ?int,
      *   name?: ?string,
+     *   publicArchive?: ?bool,
      *   rejectionComment?: ?string,
      *   scheduledAt?: ?DateTime,
      *   scheduledTimezone?: ?string,
@@ -165,6 +168,8 @@ class CampaignDetail extends JsonSerializableType
     public function __construct(
         array $values = [],
     ) {
+        $this->archiveLive = $values['archiveLive'] ?? null;
+        $this->archiveUrl = $values['archiveUrl'] ?? null;
         $this->createdAt = $values['createdAt'] ?? null;
         $this->emailId = $values['emailId'] ?? null;
         $this->emailPreset = $values['emailPreset'] ?? null;
@@ -173,6 +178,7 @@ class CampaignDetail extends JsonSerializableType
         $this->labels = $values['labels'] ?? null;
         $this->maxRecipients = $values['maxRecipients'] ?? null;
         $this->name = $values['name'] ?? null;
+        $this->publicArchive = $values['publicArchive'] ?? null;
         $this->rejectionComment = $values['rejectionComment'] ?? null;
         $this->scheduledAt = $values['scheduledAt'] ?? null;
         $this->scheduledTimezone = $values['scheduledTimezone'] ?? null;

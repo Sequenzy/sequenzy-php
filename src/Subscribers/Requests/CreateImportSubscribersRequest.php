@@ -30,6 +30,12 @@ class CreateImportSubscribersRequest extends JsonSerializableType
     public ?bool $enrollInSequences;
 
     /**
+     * @var ?array<string> $enrollSequenceIds Optional allowlist of sequence IDs that may enroll imported contacts (max 100). Non-empty arrays require automations:trigger, validate company ownership, and cannot be combined with enrollInSequences false. Included in idempotencyKey fingerprinting.
+     */
+    #[JsonProperty('enrollSequenceIds'), ArrayType(['string'])]
+    public ?array $enrollSequenceIds;
+
+    /**
      * @var ?string $fileName
      */
     #[JsonProperty('fileName')]
@@ -71,6 +77,7 @@ class CreateImportSubscribersRequest extends JsonSerializableType
      *   defaultPhoneCountry?: ?string,
      *   duplicateStrategy?: ?value-of<CreateImportSubscribersRequestDuplicateStrategy>,
      *   enrollInSequences?: ?bool,
+     *   enrollSequenceIds?: ?array<string>,
      *   fileName?: ?string,
      *   idempotencyKey?: ?string,
      *   listIds?: ?array<string>,
@@ -84,6 +91,7 @@ class CreateImportSubscribersRequest extends JsonSerializableType
         $this->defaultPhoneCountry = $values['defaultPhoneCountry'] ?? null;
         $this->duplicateStrategy = $values['duplicateStrategy'] ?? null;
         $this->enrollInSequences = $values['enrollInSequences'] ?? null;
+        $this->enrollSequenceIds = $values['enrollSequenceIds'] ?? null;
         $this->fileName = $values['fileName'] ?? null;
         $this->idempotencyKey = $values['idempotencyKey'] ?? null;
         $this->listIds = $values['listIds'] ?? null;

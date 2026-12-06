@@ -3,13 +3,25 @@
 namespace Sequenzy\Types;
 
 use Sequenzy\Core\Json\JsonSerializableType;
-use DateTime;
 use Sequenzy\Core\Json\JsonProperty;
+use DateTime;
 use Sequenzy\Core\Types\Date;
 use Sequenzy\Core\Types\ArrayType;
 
 class CampaignSummary extends JsonSerializableType
 {
+    /**
+     * @var ?bool $archiveLive True while the company archive is enabled, the campaign is published, and it is a sent email campaign. It does not reflect account standing, which the public page also needs.
+     */
+    #[JsonProperty('archiveLive')]
+    public ?bool $archiveLive;
+
+    /**
+     * @var ?string $archiveUrl Where the issue is or will be listed in the public archive. Null when the campaign is not published.
+     */
+    #[JsonProperty('archiveUrl')]
+    public ?string $archiveUrl;
+
     /**
      * @var ?DateTime $createdAt
      */
@@ -57,6 +69,12 @@ class CampaignSummary extends JsonSerializableType
      */
     #[JsonProperty('name')]
     public ?string $name;
+
+    /**
+     * @var ?bool $publicArchive Whether the campaign is published to the public newsletter archive. Change it with POST or DELETE /campaigns/{campaignId}/public-archive.
+     */
+    #[JsonProperty('publicArchive')]
+    public ?bool $publicArchive;
 
     /**
      * @var ?string $rejectionComment Reviewer feedback when the campaign status is rejected. Stays null while a campaign is still in waiting_approval.
@@ -132,6 +150,8 @@ class CampaignSummary extends JsonSerializableType
 
     /**
      * @param array{
+     *   archiveLive?: ?bool,
+     *   archiveUrl?: ?string,
      *   createdAt?: ?DateTime,
      *   emailId?: ?string,
      *   emailPreset?: ?value-of<EmailPreset>,
@@ -140,6 +160,7 @@ class CampaignSummary extends JsonSerializableType
      *   labels?: ?array<string>,
      *   maxRecipients?: ?int,
      *   name?: ?string,
+     *   publicArchive?: ?bool,
      *   rejectionComment?: ?string,
      *   scheduledAt?: ?DateTime,
      *   scheduledTimezone?: ?string,
@@ -157,6 +178,8 @@ class CampaignSummary extends JsonSerializableType
     public function __construct(
         array $values = [],
     ) {
+        $this->archiveLive = $values['archiveLive'] ?? null;
+        $this->archiveUrl = $values['archiveUrl'] ?? null;
         $this->createdAt = $values['createdAt'] ?? null;
         $this->emailId = $values['emailId'] ?? null;
         $this->emailPreset = $values['emailPreset'] ?? null;
@@ -165,6 +188,7 @@ class CampaignSummary extends JsonSerializableType
         $this->labels = $values['labels'] ?? null;
         $this->maxRecipients = $values['maxRecipients'] ?? null;
         $this->name = $values['name'] ?? null;
+        $this->publicArchive = $values['publicArchive'] ?? null;
         $this->rejectionComment = $values['rejectionComment'] ?? null;
         $this->scheduledAt = $values['scheduledAt'] ?? null;
         $this->scheduledTimezone = $values['scheduledTimezone'] ?? null;

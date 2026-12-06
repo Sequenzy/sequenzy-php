@@ -72,7 +72,7 @@ class UpdateSavedFormRequest extends JsonSerializableType
     public ?string $resubscribeBehavior;
 
     /**
-     * @var ?value-of<UpdateSavedFormRequestSubmitTokenMode> $submitTokenMode Which signups this form accepts. `inherit` (the default) follows your workspace. `strict` only accepts signups sent by the hosted JavaScript embed: signups from the plain HTML or fetch snippets, direct posts and mobile app signups get the normal success response but add no contact and send no email, and with `botProtection` on, signups that fail the bot check are dropped the same way instead of confirming by email. `enforce` makes signups without the embed token confirm by email first. A form setting can only tighten your workspace mode. Omit to keep the current setting.
+     * @var ?value-of<UpdateSavedFormRequestSubmitTokenMode> $submitTokenMode Which signups this form accepts. `inherit` (the default) uses Sequenzy's standard checks. `strict` only accepts signups sent by the hosted JavaScript embed: signups from legacy plain HTML or fetch snippets, direct posts and mobile app signups get the normal success response but add no contact and send no email, and with `botProtection` on, signups that fail the bot check are dropped the same way instead of confirming by email. `enforce` makes signups without the embed token confirm by email first. Omit to keep the current setting.
      */
     #[JsonProperty('submitTokenMode')]
     public ?string $submitTokenMode;

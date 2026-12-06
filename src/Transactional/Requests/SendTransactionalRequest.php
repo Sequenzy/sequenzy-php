@@ -56,6 +56,12 @@ class SendTransactionalRequest extends JsonSerializableType
     public string|array|null $cc;
 
     /**
+     * @var ?bool $deliver Set to `false` to render, store, and emit events and webhooks without handing the message to SES or KumoMTA. Emails sent solely to `*@sink.sequenzy.com` are captured automatically. Free up to 500 captured sends per workspace per day (429 when exceeded).
+     */
+    #[JsonProperty('deliver')]
+    public ?bool $deliver;
+
+    /**
      * @var ?value-of<SendTransactionalRequestEmailType> $emailType Delivery policy. Marketing mode requires one recipient, creates or links a minimal subscriber, honors unsubscribe suppression, adds the standard footer, and emits RFC 8058 List-Unsubscribe and List-Unsubscribe-Post headers.
      */
     #[JsonProperty('emailType')]
@@ -197,6 +203,7 @@ class SendTransactionalRequest extends JsonSerializableType
      *    string
      *   |array<string>
      * )|null,
+     *   deliver?: ?bool,
      *   emailType?: ?value-of<SendTransactionalRequestEmailType>,
      *   from?: ?string,
      *   fromEmail?: ?string,
@@ -225,6 +232,7 @@ class SendTransactionalRequest extends JsonSerializableType
         $this->bcc = $values['bcc'] ?? null;
         $this->body = $values['body'] ?? null;
         $this->cc = $values['cc'] ?? null;
+        $this->deliver = $values['deliver'] ?? null;
         $this->emailType = $values['emailType'] ?? null;
         $this->from = $values['from'] ?? null;
         $this->fromEmail = $values['fromEmail'] ?? null;

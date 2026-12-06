@@ -1261,6 +1261,84 @@ $client->account->getIntegrationGuide(
 </dl>
 </details>
 
+<details><summary><code>$client-&gt;account-&gt;getUsage() -> ?GetUsageAccountResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns read-only plan tier, monthly email allowance and usage, remaining email credits, subscriber limit, SMS credit balance, and email-limit pause state for the workspace owner. Requires account:read. Never returns payment-card details or billing-provider identifiers.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->account->getUsage();
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;account-&gt;getWorkspaceBrief() -> ?GetWorkspaceBriefResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns a single-call summary of company profile, verified sending domains and pause state, plan usage, API key permissions, accessible workspaces, active vs. hidden niche MCP toolsets, audience counts, recent campaigns, and active sequences. Requires account:read; optional sections whose read scope is missing are omitted and reported in unavailable.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->account->getWorkspaceBrief();
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>$client-&gt;account-&gt;listApiKeys() -> ?ListApiKeysResponse</code></summary>
 <dl>
 <dd>
@@ -8374,6 +8452,62 @@ $client->campaigns->previewComputedData(
 </dl>
 </details>
 
+<details><summary><code>$client-&gt;campaigns-&gt;publishToPublicArchive($campaignId) -> ?PublishToPublicArchiveCampaignsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Publishes a sent email campaign to the public newsletter archive. Imported historical campaigns (status sent) are listed under their original send date. The issue's URL slug is created from the subject on first publish and reused when you republish. Idempotent. Sent email campaigns with a send date only; drafts, scheduled, recurring or RSS templates, cancelled, rejected and non-email campaigns return 400. Requires the campaigns:write scope.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->campaigns->publishToPublicArchive(
+    'campaignId',
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$campaignId:** `string` — Campaign ID
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>$client-&gt;campaigns-&gt;render($campaignId, $request) -> ?RenderEmailResponse</code></summary>
 <dl>
 <dd>
@@ -8898,6 +9032,111 @@ $client->campaigns->schedule(
 </dl>
 </details>
 
+<details><summary><code>$client-&gt;campaigns-&gt;send($campaignId, $request) -> ?SendCampaignsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Queues a draft campaign (or a campaign scheduled more than 60 seconds in the future) for immediate delivery. Requires campaigns:send and a verified sending domain. Campaigns that require safety review return 200 with campaign.status set to waiting_approval. Returns 409 ALREADY_QUEUED if the campaign is already scheduled within 60 seconds or sending.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->campaigns->send(
+    'campaignId',
+    new SendCampaignsRequest([]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$campaignId:** `string` — Campaign ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$listIds:** `?array` — Shorthand list IDs to target. Mutually exclusive with targetLists.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$maxRecipients:** `?int` — Optional cap on recipients (1-10,000,000), or null to clear a saved cap.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$sendTimeOptimization:** `?bool` — Deliver each recipient at their predicted best open hour within sendTimeWindowHours.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$sendTimeWindowHours:** `?int` — STO delivery window in hours (1-24, default 12).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$spreadOverHours:** `?float` — Spread delivery linearly over 1-72 hours.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$targetLists:** `?array` — Optional targeting object. Omit to reuse saved targeting or all active subscribers. Mutually exclusive with listIds.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>$client-&gt;campaigns-&gt;sendTest($campaignId, $request) -> ?SendTestCampaignsResponse</code></summary>
 <dl>
 <dd>
@@ -8954,6 +9193,62 @@ $client->campaigns->sendTest(
 <dd>
 
 **$to:** `string` — Test recipient email address.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;campaigns-&gt;unpublishFromPublicArchive($campaignId) -> ?UnpublishFromPublicArchiveCampaignsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Removes the campaign from the public newsletter archive. The page returns 404 once the CDN cache expires, within 60 seconds. The issue's URL slug is kept, so publishing again restores the same URL. Idempotent. Requires the campaigns:write scope.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->campaigns->unpublishFromPublicArchive(
+    'campaignId',
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$campaignId:** `string` — Campaign ID
     
 </dd>
 </dl>
@@ -13354,6 +13649,14 @@ $client->emailSends->list(
 <dl>
 <dd>
 
+**$captured:** `?bool` — Filter by captured (non-delivered sink/test) sends. Pass true for captured sends only, or false to exclude them.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **$days:** `?int` 
     
 </dd>
@@ -13664,6 +13967,14 @@ $client->feedback->submit(
 <dl>
 <dd>
 
+**$clientFamily:** `?string` — Optional client family label (for example, claude-code, cursor, cli).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **$context:** `?string` — Optional description of what you were trying to accomplish when you hit the gap.
     
 </dd>
@@ -13681,6 +13992,14 @@ $client->feedback->submit(
 <dd>
 
 **$message:** `string` — The feedback itself. Be specific about what was needed and what was missing or wrong.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$profile:** `?string` — Optional MCP profile name that originated the feedback (for example, standard).
     
 </dd>
 </dl>
@@ -20337,6 +20656,104 @@ $client->products->upsert(
 <dd>
 
 **$products:** `array` — Products to create or update
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Public Archive
+<details><summary><code>$client-&gt;publicArchive-&gt;getPublicArchive() -> ?GetPublicArchiveResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns whether the company's public newsletter archive is on, its home URL and its RSS feed URL. Requires the account:read scope.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->publicArchive->getPublicArchive();
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;publicArchive-&gt;updatePublicArchive($request) -> ?UpdatePublicArchiveResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Turns the public archive on or off. Turning the archive off returns 404 for every page while keeping each campaign's published flag. Unknown fields are ignored. Requires the companies:manage scope plus owner or admin access.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->publicArchive->updatePublicArchive(
+    new UpdatePublicArchiveRequest([
+        'enabled' => true,
+    ]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$enabled:** `bool` — Turn the archive on or off.
     
 </dd>
 </dl>
@@ -30884,6 +31301,14 @@ How to handle existing subscribers:
 <dl>
 <dd>
 
+**$enrollSequenceIds:** `?array` — Optional allowlist of sequence IDs that may enroll this subscriber (max 100). Non-empty arrays require the automations:trigger scope (403 if missing), validate that every sequence belongs to your workspace (400 otherwise), and cannot be combined with enrollInSequences false. Pass an empty array to skip all sequences (cannot be combined with enrollInSequences true).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **$externalId:** `?string` — Customer-owned app/customer/user ID. Unique per company when provided.
     
 </dd>
@@ -31046,6 +31471,14 @@ $client->subscribers->createImport(
 <dd>
 
 **$enrollInSequences:** `?bool` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$enrollSequenceIds:** `?array` — Optional allowlist of sequence IDs that may enroll imported contacts (max 100). Non-empty arrays require automations:trigger, validate company ownership, and cannot be combined with enrollInSequences false. Included in idempotencyKey fingerprinting.
     
 </dd>
 </dl>
@@ -32252,6 +32685,78 @@ Returns up to twenty recent retained operations for the company. Requires subscr
 ```php
 $client->subscribers->listOperations();
 ```
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;subscribers-&gt;previewSequences($request) -> ?PreviewSequencesSubscribersResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns the active sequences that would start when adding a new contact with the given lists and tags, without creating or modifying any data. Requires the sequences:read scope.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->subscribers->previewSequences(
+    new PreviewSequencesSubscribersRequest([]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$listIds:** `?array` — List IDs to preview (max 500). Omit to evaluate workspace default lists, or pass an empty array to evaluate adding with no lists. Do not send together with lists.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$lists:** `?array` — Alias for listIds (max 500), matching POST /api/v1/subscribers. Do not send together with listIds.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$tags:** `?array` — Tag names to include in the preview (max 100).
+    
 </dd>
 </dl>
 </dd>
@@ -35396,7 +35901,7 @@ $client->templates->update(
 </details>
 
 ## TrackingDomain
-<details><summary><code>$client-&gt;trackingDomain-&gt;getTrackingDomain() -> ?GetTrackingDomainResponse</code></summary>
+<details><summary><code>$client-&gt;trackingDomain-&gt;getTrackingDomain($request) -> ?GetTrackingDomainResponse</code></summary>
 <dl>
 <dd>
 
@@ -35408,7 +35913,7 @@ $client->templates->update(
 <dl>
 <dd>
 
-Returns the company tracking domain every sending domain uses for tracked links and opens, or null when links use the shared Sequenzy tracking domain. Requires the account:read scope.
+Returns the workspace default tracking domain (or the tracking domain resolved for a specific sendingDomain), plus all active workspace tracking domains and per-sending-domain mappings. Requires the account:read scope.
 </dd>
 </dl>
 </dd>
@@ -35423,8 +35928,25 @@ Returns the company tracking domain every sending domain uses for tracked links 
 <dd>
 
 ```php
-$client->trackingDomain->getTrackingDomain();
+$client->trackingDomain->getTrackingDomain(
+    new GetTrackingDomainRequest([]),
+);
 ```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$sendingDomain:** `?string` — Optional configured sending domain hostname to inspect its resolved tracking domain.
+    
 </dd>
 </dl>
 </dd>
@@ -35435,7 +35957,7 @@ $client->trackingDomain->getTrackingDomain();
 </dl>
 </details>
 
-<details><summary><code>$client-&gt;trackingDomain-&gt;removeTrackingDomain() -> ?RemoveTrackingDomainResponse</code></summary>
+<details><summary><code>$client-&gt;trackingDomain-&gt;removeTrackingDomain($request) -> ?RemoveTrackingDomainResponse</code></summary>
 <dl>
 <dd>
 
@@ -35447,7 +35969,7 @@ $client->trackingDomain->getTrackingDomain();
 <dl>
 <dd>
 
-Removes the company tracking domain. New emails use the shared Sequenzy tracking domain, and links and images in emails already sent through the removed domain stop working. Removing when none is set succeeds with removed false. Requires the companies:manage scope plus owner or admin access.
+Removes the workspace default tracking domain, or the tracking domain matching sendingDomain or domain query parameters. New emails for affected sending domains use the shared Sequenzy tracking domain, and links and images in emails already sent through the removed domain stop working. Removing when none is set succeeds with removed false. Requires the companies:manage scope plus owner or admin access.
 </dd>
 </dl>
 </dd>
@@ -35462,8 +35984,33 @@ Removes the company tracking domain. New emails use the shared Sequenzy tracking
 <dd>
 
 ```php
-$client->trackingDomain->removeTrackingDomain();
+$client->trackingDomain->removeTrackingDomain(
+    new RemoveTrackingDomainRequest([]),
+);
 ```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$domain:** `?string` — Optional tracking domain hostname to remove directly.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$sendingDomain:** `?string` — Optional configured sending domain hostname whose tracking domain should be removed.
+    
 </dd>
 </dl>
 </dd>
@@ -35486,7 +36033,7 @@ $client->trackingDomain->removeTrackingDomain();
 <dl>
 <dd>
 
-Sets or changes the company tracking domain. Any subdomain the caller controls works, including one on a root other than the sending domains; a bare registrable domain is rejected because it cannot hold a CNAME. Publish the returned cnameRecord. Sending never waits for it; new emails use the shared Sequenzy tracking domain until it verifies. Saving the current hostname again only rechecks it. Changing the hostname keeps the previous one serving links in emails already sent while its old CNAME stays. Requires the companies:manage scope plus owner or admin access.
+Sets or changes the workspace default tracking domain, or configures a specific sendingDomain override (including switching that sending domain to Sequenzy's shared tracking domain with useShared). Any subdomain the caller controls works; a bare registrable domain is rejected because it cannot hold a CNAME. Publish the returned cnameRecord. Sending never waits for it; new emails use the shared Sequenzy tracking domain until it verifies. Saving the current hostname again only rechecks it. Changing the hostname keeps the previous one serving links in emails already sent while its old CNAME stays. Requires the companies:manage scope plus owner or admin access.
 </dd>
 </dl>
 </dd>
@@ -35502,9 +36049,7 @@ Sets or changes the company tracking domain. Any subdomain the caller controls w
 
 ```php
 $client->trackingDomain->setTrackingDomain(
-    new SetTrackingDomainRequest([
-        'domain' => 'domain',
-    ]),
+    new SetTrackingDomainRequest([]),
 );
 ```
 </dd>
@@ -35520,7 +36065,23 @@ $client->trackingDomain->setTrackingDomain(
 <dl>
 <dd>
 
-**$domain:** `string` — Tracking hostname, a subdomain such as links.example.com. A leading https:// and trailing path are ignored.
+**$domain:** `?string` — Tracking hostname, a subdomain such as links.example.com. Required unless useShared is true with sendingDomain. A leading https:// and trailing path are ignored.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$sendingDomain:** `?string` — Optional configured sending domain hostname to override instead of the workspace default.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$useShared:** `?bool` — When true with sendingDomain, routes that sending domain's links through Sequenzy's shared tracking domain instead of a custom tracker.
     
 </dd>
 </dl>
@@ -35532,7 +36093,7 @@ $client->trackingDomain->setTrackingDomain(
 </dl>
 </details>
 
-<details><summary><code>$client-&gt;trackingDomain-&gt;verifyTrackingDomain() -> ?VerifyTrackingDomainResponse</code></summary>
+<details><summary><code>$client-&gt;trackingDomain-&gt;verifyTrackingDomain($request) -> ?VerifyTrackingDomainResponse</code></summary>
 <dl>
 <dd>
 
@@ -35544,7 +36105,7 @@ $client->trackingDomain->setTrackingDomain(
 <dl>
 <dd>
 
-Checks the company tracking domain's CNAME and HTTPS certificate now instead of waiting for the automatic checks. Requires the companies:manage scope plus owner or admin access.
+Checks a tracking domain's CNAME and HTTPS certificate now instead of waiting for automatic checks. Defaults to the workspace default tracking domain unless sendingDomain or domain is provided. Requires the companies:manage scope plus owner or admin access.
 </dd>
 </dl>
 </dd>
@@ -35559,8 +36120,49 @@ Checks the company tracking domain's CNAME and HTTPS certificate now instead of 
 <dd>
 
 ```php
-$client->trackingDomain->verifyTrackingDomain();
+$client->trackingDomain->verifyTrackingDomain(
+    new VerifyTrackingDomainRequest([]),
+);
 ```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$domain:** `?string` — Optional tracking hostname to verify directly.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$sendingDomain:** `?string` — Optional configured sending domain hostname whose tracking domain to verify.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$verifyTrackingDomainRequestDomain:** `?string` — Optional tracking hostname to verify directly.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$verifyTrackingDomainRequestSendingDomain:** `?string` — Optional configured sending domain hostname whose tracking domain to verify.
+    
 </dd>
 </dl>
 </dd>
@@ -36456,6 +37058,14 @@ Maximum 10 attachments and 15MB total per email.
 <dd>
 
 **$cc:** `string|array|null` — Visible carbon-copy recipient email address(es). Duplicates already present in `to` are removed.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$deliver:** `?bool` — Set to `false` to render, store, and emit events and webhooks without handing the message to SES or KumoMTA. Emails sent solely to `*@sink.sequenzy.com` are captured automatically. Free up to 500 captured sends per workspace per day (429 when exceeded).
     
 </dd>
 </dl>
@@ -38417,6 +39027,22 @@ $client->websites->add(
 <dl>
 <dd>
 
+**$fromLocalPart:** `?string` — Part before the @ of the sender created with the domain, such as nic for nic@mail.example.com. Letters, numbers, dots, dashes, underscores or plus signs; other values return 400. Defaults to the part before the @ of your default sender. Applies only when the domain is created.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$fromName:** `?string` — Display name of the sender created with the domain. Defaults to the name of your default sender. Applies only when the domain is created.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **$mailFromPrefix:** `?string` — Return-path (MAIL FROM) subdomain label. Defaults to rp. New domains also get a second return path, usually <label>2 (rp2 by default); publish the returned names. One DNS label of 1 to 63 letters, numbers or hyphens; inbound is reserved. Applies only when the domain is created; re-adding an existing domain returns its stored records.
     
 </dd>
@@ -38425,7 +39051,15 @@ $client->websites->add(
 <dl>
 <dd>
 
-**$trackingPrefix:** `?string` — Label of the company tracking domain created under the domain (<label>.<domain>, or <label>.<root> when it equals mailFromPrefix) when the company has none yet; ignored otherwise. Defaults to links. When the hostname is taken, the label followed by 2 to 5 is tried (for example links2); when none is free, the domain is added without a tracking domain. A label that would land on the bounce hostname returns 400. Change the tracking domain later with PUT /tracking-domain.
+**$separateTracking:** `?bool` — When true, creates a dedicated tracking domain for this sending domain even if another sending domain on the same root already has one.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$trackingPrefix:** `?string` — Label of the tracking domain created under the sending domain (<label>.<domain>, or <label>.<root> when it equals mailFromPrefix). Defaults to links. Domains on the same root reuse an existing same-root tracking domain unless separateTracking is true; domains on a new root get their own tracking domain automatically (unless the workspace requires custom tracking and already has a verified default). When the hostname is taken, the label followed by 2 to 5 is tried (for example links2); when none is free, the domain is added without a tracking domain. A label that would land on the bounce hostname returns 400. Change tracking domains later with PUT /tracking-domain.
     
 </dd>
 </dl>
@@ -39261,7 +39895,7 @@ $client->widgets->createSavedForm(
 <dl>
 <dd>
 
-**$submitTokenMode:** `?string` — Which signups this form accepts. `inherit` (the default) follows your workspace. `strict` only accepts signups sent by the hosted JavaScript embed: signups from the plain HTML or fetch snippets, direct posts and mobile app signups get the normal success response but add no contact and send no email, and with `botProtection` on, signups that fail the bot check are dropped the same way instead of confirming by email. `enforce` makes signups without the embed token confirm by email first. A form setting can only tighten your workspace mode.
+**$submitTokenMode:** `?string` — Which signups this form accepts. `inherit` (the default) uses Sequenzy's standard checks. `strict` only accepts signups sent by the hosted JavaScript embed: signups from legacy plain HTML or fetch snippets, direct posts and mobile app signups get the normal success response but add no contact and send no email, and with `botProtection` on, signups that fail the bot check are dropped the same way instead of confirming by email. `enforce` makes signups without the embed token confirm by email first.
     
 </dd>
 </dl>
@@ -39473,7 +40107,7 @@ $client->widgets->createSavedPopup(
 <dl>
 <dd>
 
-**$submitTokenMode:** `?string` — Which signups this popup accepts. `inherit` (the default) follows your workspace. `strict` only accepts signups sent by the hosted popup script: direct posts get the normal success response but add no contact and send no email, and with `botProtection` on, signups that fail the bot check are dropped the same way instead of confirming by email. `enforce` makes signups without the popup token confirm by email first. A popup setting can only tighten your workspace mode.
+**$submitTokenMode:** `?string` — Which signups this popup accepts. `inherit` (the default) uses Sequenzy's standard checks. `strict` only accepts signups sent by the hosted popup script: direct posts get the normal success response but add no contact and send no email, and with `botProtection` on, signups that fail the bot check are dropped the same way instead of confirming by email. `enforce` makes signups without the popup token confirm by email first.
     
 </dd>
 </dl>
@@ -39821,7 +40455,7 @@ $client->widgets->getPopupWidgetRuntime();
 <dl>
 <dd>
 
-Returns a published saved form's public action URL, hosted JavaScript, minimal native form, fetch enhancement, and supported static-site platforms.
+Returns a published saved form's hosted JavaScript embed (recommended), placement placeholder, supported static-site platforms, and legacy raw-form fields for backward compatibility.
 </dd>
 </dl>
 </dd>
@@ -40988,7 +41622,7 @@ $client->widgets->updateSavedForm(
 <dl>
 <dd>
 
-**$submitTokenMode:** `?string` — Which signups this form accepts. `inherit` (the default) follows your workspace. `strict` only accepts signups sent by the hosted JavaScript embed: signups from the plain HTML or fetch snippets, direct posts and mobile app signups get the normal success response but add no contact and send no email, and with `botProtection` on, signups that fail the bot check are dropped the same way instead of confirming by email. `enforce` makes signups without the embed token confirm by email first. A form setting can only tighten your workspace mode. Omit to keep the current setting.
+**$submitTokenMode:** `?string` — Which signups this form accepts. `inherit` (the default) uses Sequenzy's standard checks. `strict` only accepts signups sent by the hosted JavaScript embed: signups from legacy plain HTML or fetch snippets, direct posts and mobile app signups get the normal success response but add no contact and send no email, and with `botProtection` on, signups that fail the bot check are dropped the same way instead of confirming by email. `enforce` makes signups without the embed token confirm by email first. Omit to keep the current setting.
     
 </dd>
 </dl>
@@ -41207,7 +41841,7 @@ $client->widgets->updateSavedPopup(
 <dl>
 <dd>
 
-**$submitTokenMode:** `?string` — Which signups this popup accepts. `inherit` (the default) follows your workspace. `strict` only accepts signups sent by the hosted popup script: direct posts get the normal success response but add no contact and send no email, and with `botProtection` on, signups that fail the bot check are dropped the same way instead of confirming by email. `enforce` makes signups without the popup token confirm by email first. A popup setting can only tighten your workspace mode. Omit to keep the current setting.
+**$submitTokenMode:** `?string` — Which signups this popup accepts. `inherit` (the default) uses Sequenzy's standard checks. `strict` only accepts signups sent by the hosted popup script: direct posts get the normal success response but add no contact and send no email, and with `botProtection` on, signups that fail the bot check are dropped the same way instead of confirming by email. `enforce` makes signups without the popup token confirm by email first. Omit to keep the current setting.
     
 </dd>
 </dl>

@@ -15,6 +15,12 @@ class SetTrackingDomainResponse extends JsonSerializableType
     public ?string $message;
 
     /**
+     * @var ?string $sendingDomain
+     */
+    #[JsonProperty('sendingDomain')]
+    public ?string $sendingDomain;
+
+    /**
      * @var ?bool $success
      */
     #[JsonProperty('success')]
@@ -29,6 +35,7 @@ class SetTrackingDomainResponse extends JsonSerializableType
     /**
      * @param array{
      *   message?: ?string,
+     *   sendingDomain?: ?string,
      *   success?: ?bool,
      *   trackingDomain?: ?TrackingDomain,
      * } $values
@@ -37,6 +44,7 @@ class SetTrackingDomainResponse extends JsonSerializableType
         array $values = [],
     ) {
         $this->message = $values['message'] ?? null;
+        $this->sendingDomain = $values['sendingDomain'] ?? null;
         $this->success = $values['success'] ?? null;
         $this->trackingDomain = $values['trackingDomain'] ?? null;
     }

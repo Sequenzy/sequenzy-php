@@ -15,9 +15,13 @@ enum SequenceBranchConditionInputConditionType: string
     case EventReceived = "event_received";
     case LinkClicked = "link_clicked";
     case FieldEquals = "field_equals";
+    case FieldNotEquals = "field_not_equals";
     case FieldContains = "field_contains";
     case FieldGreaterThan = "field_greater_than";
     case FieldLessThan = "field_less_than";
+    case FieldExists = "field_exists";
+    case FieldNotExists = "field_not_exists";
+    case FieldOneOf = "field_one_of";
     case HasPhone = "has_phone";
     case SmsSubscribed = "sms_subscribed";
     case HasPushDevice = "has_push_device";

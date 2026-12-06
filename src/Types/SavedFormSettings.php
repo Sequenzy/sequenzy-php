@@ -195,7 +195,7 @@ class SavedFormSettings extends JsonSerializableType
     public bool $showLastName;
 
     /**
-     * @var ?value-of<SavedFormSettingsSubmitTokenMode> $submitTokenMode Signed submit-token mode. `inherit` follows the workspace. `strict` ignores signups that were not sent by the hosted script embed or popup script; they get the normal success response but add no contact and send no email. `enforce` makes them confirm by email first.
+     * @var ?value-of<SavedFormSettingsSubmitTokenMode> $submitTokenMode Signed submit-token mode. `inherit` uses Sequenzy's standard checks. `strict` ignores signups that were not sent by the hosted script embed or popup script; they get the normal success response but add no contact and send no email. `enforce` makes them confirm by email first.
      */
     #[JsonProperty('submitTokenMode')]
     public ?string $submitTokenMode;

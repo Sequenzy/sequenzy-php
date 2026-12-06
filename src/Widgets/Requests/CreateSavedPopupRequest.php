@@ -118,7 +118,7 @@ class CreateSavedPopupRequest extends JsonSerializableType
     public ?string $status;
 
     /**
-     * @var ?value-of<CreateSavedPopupRequestSubmitTokenMode> $submitTokenMode Which signups this popup accepts. `inherit` (the default) follows your workspace. `strict` only accepts signups sent by the hosted popup script: direct posts get the normal success response but add no contact and send no email, and with `botProtection` on, signups that fail the bot check are dropped the same way instead of confirming by email. `enforce` makes signups without the popup token confirm by email first. A popup setting can only tighten your workspace mode.
+     * @var ?value-of<CreateSavedPopupRequestSubmitTokenMode> $submitTokenMode Which signups this popup accepts. `inherit` (the default) uses Sequenzy's standard checks. `strict` only accepts signups sent by the hosted popup script: direct posts get the normal success response but add no contact and send no email, and with `botProtection` on, signups that fail the bot check are dropped the same way instead of confirming by email. `enforce` makes signups without the popup token confirm by email first.
      */
     #[JsonProperty('submitTokenMode')]
     public ?string $submitTokenMode;

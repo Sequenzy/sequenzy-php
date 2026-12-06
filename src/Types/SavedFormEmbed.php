@@ -39,13 +39,13 @@ class SavedFormEmbed extends JsonSerializableType
     public ?string $placeholder;
 
     /**
-     * @var ?value-of<SavedFormEmbedRecommendedSnippet> $recommendedSnippet The snippet to install unless the page cannot run scripts.
+     * @var ?value-of<SavedFormEmbedRecommendedSnippet> $recommendedSnippet The recommended embed snippet (`javascript`), which carries Sequenzy's spam protection.
      */
     #[JsonProperty('recommendedSnippet')]
     public ?string $recommendedSnippet;
 
     /**
-     * @var ?string $reducedProtectionWarning What changes when nativeForm or fetch is used instead of javascript, worded for the form's current bot protection setting. Show it to the person installing the form.
+     * @var ?string $reducedProtectionWarning Warning explaining what changes if legacy `nativeForm` or `fetch` snippets are used instead of `javascript`, worded for the form's current spam protection settings. Show it if displaying legacy snippets.
      */
     #[JsonProperty('reducedProtectionWarning')]
     public ?string $reducedProtectionWarning;

@@ -49,6 +49,8 @@ use Sequenzy\Subscribers\Types\ListNotesSubscribersResponse;
 use Sequenzy\Subscribers\Requests\ListNotesByExternalIdSubscribersRequest;
 use Sequenzy\Subscribers\Types\ListNotesByExternalIdSubscribersResponse;
 use Sequenzy\Subscribers\Types\ListOperationsSubscribersResponse;
+use Sequenzy\Subscribers\Requests\PreviewSequencesSubscribersRequest;
+use Sequenzy\Subscribers\Types\PreviewSequencesSubscribersResponse;
 use Sequenzy\Subscribers\Requests\SubscriberOperationStart;
 use Sequenzy\Subscribers\Requests\UpdateSubscribersRequest;
 use Sequenzy\Subscribers\Types\UpdateSubscribersResponse;
@@ -1553,6 +1555,62 @@ class SubscribersClient
                     return null;
                 }
                 return ListOperationsSubscribersResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Returns the active sequences that would start when adding a new contact with the given lists and tags, without creating or modifying any data. Requires the sequences:read scope.
+     *
+     * Example:
+     * ```php
+     * $client->subscribers->previewSequences(
+     *     new PreviewSequencesSubscribersRequest([]),
+     * );
+     * ```
+     *
+     * @param PreviewSequencesSubscribersRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?PreviewSequencesSubscribersResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function previewSequences(PreviewSequencesSubscribersRequest $request = new PreviewSequencesSubscribersRequest(), ?array $options = null): ?PreviewSequencesSubscribersResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "subscribers/sequences-preview",
+                    method: HttpMethod::POST,
+                    body: $request,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return PreviewSequencesSubscribersResponse::fromJson($json);
             }
         } catch (JsonException $e) {
             throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);

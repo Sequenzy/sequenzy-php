@@ -49,6 +49,12 @@ class CreateSubscribersRequest extends JsonSerializableType
     public ?bool $enrollInSequences;
 
     /**
+     * @var ?array<string> $enrollSequenceIds Optional allowlist of sequence IDs that may enroll this subscriber (max 100). Non-empty arrays require the automations:trigger scope (403 if missing), validate that every sequence belongs to your workspace (400 otherwise), and cannot be combined with enrollInSequences false. Pass an empty array to skip all sequences (cannot be combined with enrollInSequences true).
+     */
+    #[JsonProperty('enrollSequenceIds'), ArrayType(['string'])]
+    public ?array $enrollSequenceIds;
+
+    /**
      * @var ?string $externalId Customer-owned app/customer/user ID. Unique per company when provided.
      */
     #[JsonProperty('externalId')]
@@ -126,6 +132,7 @@ class CreateSubscribersRequest extends JsonSerializableType
      *   duplicateStrategy?: ?value-of<CreateSubscribersRequestDuplicateStrategy>,
      *   email?: ?string,
      *   enrollInSequences?: ?bool,
+     *   enrollSequenceIds?: ?array<string>,
      *   externalId?: ?string,
      *   firstName?: ?string,
      *   lastName?: ?string,
@@ -147,6 +154,7 @@ class CreateSubscribersRequest extends JsonSerializableType
         $this->duplicateStrategy = $values['duplicateStrategy'] ?? null;
         $this->email = $values['email'] ?? null;
         $this->enrollInSequences = $values['enrollInSequences'] ?? null;
+        $this->enrollSequenceIds = $values['enrollSequenceIds'] ?? null;
         $this->externalId = $values['externalId'] ?? null;
         $this->firstName = $values['firstName'] ?? null;
         $this->lastName = $values['lastName'] ?? null;

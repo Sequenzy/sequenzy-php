@@ -3,8 +3,8 @@
 namespace Sequenzy\Campaigns\Types;
 
 use Sequenzy\Core\Json\JsonSerializableType;
-use Sequenzy\Types\StoredCampaignAttachment;
 use Sequenzy\Core\Json\JsonProperty;
+use Sequenzy\Types\StoredCampaignAttachment;
 use Sequenzy\Core\Types\ArrayType;
 use Sequenzy\Types\EmailBlock;
 use DateTime;
@@ -15,6 +15,18 @@ use Sequenzy\Types\CampaignChannel;
 
 class ResendToNonOpenersCampaignsResponseCampaign extends JsonSerializableType
 {
+    /**
+     * @var ?bool $archiveLive True while the company archive is enabled, the campaign is published, and it is a sent email campaign. It does not reflect account standing, which the public page also needs.
+     */
+    #[JsonProperty('archiveLive')]
+    public ?bool $archiveLive;
+
+    /**
+     * @var ?string $archiveUrl Where the issue is or will be listed in the public archive. Null when the campaign is not published.
+     */
+    #[JsonProperty('archiveUrl')]
+    public ?string $archiveUrl;
+
     /**
      * @var ?array<StoredCampaignAttachment> $attachments Files sent with every recipient's email for this campaign, or null when there are none.
      */
@@ -136,6 +148,12 @@ class ResendToNonOpenersCampaignsResponseCampaign extends JsonSerializableType
     public ?string $preheaderText;
 
     /**
+     * @var ?bool $publicArchive Whether the campaign is published to the public newsletter archive. Change it with POST or DELETE /campaigns/{campaignId}/public-archive.
+     */
+    #[JsonProperty('publicArchive')]
+    public ?bool $publicArchive;
+
+    /**
      * @var ?string $rejectionComment Reviewer feedback when the campaign status is rejected. Stays null while a campaign is still in waiting_approval.
      */
     #[JsonProperty('rejectionComment')]
@@ -245,6 +263,8 @@ class ResendToNonOpenersCampaignsResponseCampaign extends JsonSerializableType
 
     /**
      * @param array{
+     *   archiveLive?: ?bool,
+     *   archiveUrl?: ?string,
      *   attachments?: ?array<StoredCampaignAttachment>,
      *   bccEmails?: ?array<string>,
      *   blocks?: ?array<EmailBlock>,
@@ -265,6 +285,7 @@ class ResendToNonOpenersCampaignsResponseCampaign extends JsonSerializableType
      *   name?: ?string,
      *   preheader?: ?string,
      *   preheaderText?: ?string,
+     *   publicArchive?: ?bool,
      *   rejectionComment?: ?string,
      *   replyProfileId?: ?string,
      *   replyToEmail?: ?string,
@@ -288,6 +309,8 @@ class ResendToNonOpenersCampaignsResponseCampaign extends JsonSerializableType
     public function __construct(
         array $values = [],
     ) {
+        $this->archiveLive = $values['archiveLive'] ?? null;
+        $this->archiveUrl = $values['archiveUrl'] ?? null;
         $this->attachments = $values['attachments'] ?? null;
         $this->bccEmails = $values['bccEmails'] ?? null;
         $this->blocks = $values['blocks'] ?? null;
@@ -308,6 +331,7 @@ class ResendToNonOpenersCampaignsResponseCampaign extends JsonSerializableType
         $this->name = $values['name'] ?? null;
         $this->preheader = $values['preheader'] ?? null;
         $this->preheaderText = $values['preheaderText'] ?? null;
+        $this->publicArchive = $values['publicArchive'] ?? null;
         $this->rejectionComment = $values['rejectionComment'] ?? null;
         $this->replyProfileId = $values['replyProfileId'] ?? null;
         $this->replyToEmail = $values['replyToEmail'] ?? null;

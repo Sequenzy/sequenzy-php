@@ -33,6 +33,7 @@ use Sequenzy\Migrations\MigrationsClient;
 use Sequenzy\NotificationPreferences\NotificationPreferencesClient;
 use Sequenzy\Orders\OrdersClient;
 use Sequenzy\Products\ProductsClient;
+use Sequenzy\PublicArchive\PublicArchiveClient;
 use Sequenzy\Push\PushClient;
 use Sequenzy\ReceivingDomains\ReceivingDomainsClient;
 use Sequenzy\References\ReferencesClient;
@@ -223,6 +224,11 @@ class SequenzyClient
      * @var ProductsClient $products
      */
     public ProductsClient $products;
+
+    /**
+     * @var PublicArchiveClient $publicArchive
+     */
+    public PublicArchiveClient $publicArchive;
 
     /**
      * @var PushClient $push
@@ -418,6 +424,7 @@ class SequenzyClient
         $this->notificationPreferences = new NotificationPreferencesClient($this->client, $this->options);
         $this->orders = new OrdersClient($this->client, $this->options);
         $this->products = new ProductsClient($this->client, $this->options);
+        $this->publicArchive = new PublicArchiveClient($this->client, $this->options);
         $this->push = new PushClient($this->client, $this->options);
         $this->receivingDomains = new ReceivingDomainsClient($this->client, $this->options);
         $this->references = new ReferencesClient($this->client, $this->options);

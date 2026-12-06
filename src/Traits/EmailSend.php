@@ -28,6 +28,7 @@ use Sequenzy\Core\Types\Date;
  * @property ?string $bounceType
  * @property ?EmailSendCampaign $campaign
  * @property ?string $campaignId
+ * @property ?bool $captured
  * @property ?DateTime $clickedAt
  * @property ?string $companyId
  * @property ?DateTime $complainedAt
@@ -35,6 +36,7 @@ use Sequenzy\Core\Types\Date;
  * @property ?DateTime $createdAt
  * @property ?DateTime $deliveredAt
  * @property ?string $emailBody
+ * @property ?string $emailText
  * @property ?value-of<EmailSendEmailType> $emailType
  * @property ?string $errorMessage
  * @property ?string $id
@@ -134,6 +136,12 @@ trait EmailSend
     public ?string $campaignId;
 
     /**
+     * @var ?bool $captured Whether this delivery was captured without SMTP delivery (via deliver=false or a *@sink.sequenzy.com recipient).
+     */
+    #[JsonProperty('captured')]
+    public ?bool $captured;
+
+    /**
      * @var ?DateTime $clickedAt
      */
     #[JsonProperty('clickedAt'), Date(Date::TYPE_DATETIME)]
@@ -174,6 +182,12 @@ trait EmailSend
      */
     #[JsonProperty('emailBody')]
     public ?string $emailBody;
+
+    /**
+     * @var ?string $emailText Plain-text body derived from emailBody, with link URLs preserved. Null when emailBody is unavailable.
+     */
+    #[JsonProperty('emailText')]
+    public ?string $emailText;
 
     /**
      * @var ?value-of<EmailSendEmailType> $emailType Delivery policy used for suppression and compliance behavior, or null when retained legacy data cannot prove it.

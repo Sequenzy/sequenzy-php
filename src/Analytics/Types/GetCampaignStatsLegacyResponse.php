@@ -32,6 +32,12 @@ class GetCampaignStatsLegacyResponse extends JsonSerializableType
     public ?array $goals;
 
     /**
+     * @var ?bool $imported Present and `true` when the campaign was imported from another platform and `stats` holds the totals that platform reported. Per-recipient breakdowns such as `clickedLinks` are left out for these campaigns.
+     */
+    #[JsonProperty('imported')]
+    public ?bool $imported;
+
+    /**
      * @var ?string $mailboxProvider Echoed back when `mailboxProvider` is provided.
      */
     #[JsonProperty('mailboxProvider')]
@@ -72,6 +78,7 @@ class GetCampaignStatsLegacyResponse extends JsonSerializableType
      *   campaignId?: ?string,
      *   clickedLinks?: ?array<ClickedLink>,
      *   goals?: ?array<CampaignGoalMetrics>,
+     *   imported?: ?bool,
      *   mailboxProvider?: ?string,
      *   period?: ?string,
      *   polls?: ?array<PollResultsSummary>,
@@ -86,6 +93,7 @@ class GetCampaignStatsLegacyResponse extends JsonSerializableType
         $this->campaignId = $values['campaignId'] ?? null;
         $this->clickedLinks = $values['clickedLinks'] ?? null;
         $this->goals = $values['goals'] ?? null;
+        $this->imported = $values['imported'] ?? null;
         $this->mailboxProvider = $values['mailboxProvider'] ?? null;
         $this->period = $values['period'] ?? null;
         $this->polls = $values['polls'] ?? null;

@@ -14,6 +14,12 @@ class RemoveTrackingDomainResponse extends JsonSerializableType
     public ?bool $removed;
 
     /**
+     * @var ?string $sendingDomain
+     */
+    #[JsonProperty('sendingDomain')]
+    public ?string $sendingDomain;
+
+    /**
      * @var ?bool $success
      */
     #[JsonProperty('success')]
@@ -28,6 +34,7 @@ class RemoveTrackingDomainResponse extends JsonSerializableType
     /**
      * @param array{
      *   removed?: ?bool,
+     *   sendingDomain?: ?string,
      *   success?: ?bool,
      *   trackingDomain?: mixed,
      * } $values
@@ -36,6 +43,7 @@ class RemoveTrackingDomainResponse extends JsonSerializableType
         array $values = [],
     ) {
         $this->removed = $values['removed'] ?? null;
+        $this->sendingDomain = $values['sendingDomain'] ?? null;
         $this->success = $values['success'] ?? null;
         $this->trackingDomain = $values['trackingDomain'] ?? null;
     }

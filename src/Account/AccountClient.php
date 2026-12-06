@@ -16,6 +16,8 @@ use Psr\Http\Client\ClientExceptionInterface;
 use Sequenzy\Account\Types\GetAccountResponse;
 use Sequenzy\Account\Requests\GetIntegrationGuideRequest;
 use Sequenzy\Account\Types\GetIntegrationGuideResponse;
+use Sequenzy\Account\Types\GetUsageAccountResponse;
+use Sequenzy\Account\Types\GetWorkspaceBriefResponse;
 use Sequenzy\Account\Types\ListApiKeysResponse;
 use Sequenzy\Account\Requests\RequestApiKeyHandoffRequest;
 use Sequenzy\Account\Types\RequestApiKeyHandoffResponse;
@@ -210,6 +212,110 @@ class AccountClient
                     return null;
                 }
                 return GetIntegrationGuideResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Returns read-only plan tier, monthly email allowance and usage, remaining email credits, subscriber limit, SMS credit balance, and email-limit pause state for the workspace owner. Requires account:read. Never returns payment-card details or billing-provider identifiers.
+     *
+     * Example:
+     * ```php
+     * $client->account->getUsage();
+     * ```
+     *
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?GetUsageAccountResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function getUsage(?array $options = null): ?GetUsageAccountResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "account/usage",
+                    method: HttpMethod::GET,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return GetUsageAccountResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Returns a single-call summary of company profile, verified sending domains and pause state, plan usage, API key permissions, accessible workspaces, active vs. hidden niche MCP toolsets, audience counts, recent campaigns, and active sequences. Requires account:read; optional sections whose read scope is missing are omitted and reported in unavailable.
+     *
+     * Example:
+     * ```php
+     * $client->account->getWorkspaceBrief();
+     * ```
+     *
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?GetWorkspaceBriefResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function getWorkspaceBrief(?array $options = null): ?GetWorkspaceBriefResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "workspace/brief",
+                    method: HttpMethod::GET,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return GetWorkspaceBriefResponse::fromJson($json);
             }
         } catch (JsonException $e) {
             throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);

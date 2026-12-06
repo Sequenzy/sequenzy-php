@@ -76,6 +76,12 @@ class EmailSend extends JsonSerializableType
     public ?string $campaignId;
 
     /**
+     * @var ?bool $captured Whether this delivery was captured without SMTP delivery (via deliver=false or a *@sink.sequenzy.com recipient).
+     */
+    #[JsonProperty('captured')]
+    public ?bool $captured;
+
+    /**
      * @var ?DateTime $clickedAt
      */
     #[JsonProperty('clickedAt'), Date(Date::TYPE_DATETIME)]
@@ -116,6 +122,12 @@ class EmailSend extends JsonSerializableType
      */
     #[JsonProperty('emailBody')]
     public ?string $emailBody;
+
+    /**
+     * @var ?string $emailText Plain-text body derived from emailBody, with link URLs preserved. Null when emailBody is unavailable.
+     */
+    #[JsonProperty('emailText')]
+    public ?string $emailText;
 
     /**
      * @var ?value-of<EmailSendEmailType> $emailType Delivery policy used for suppression and compliance behavior, or null when retained legacy data cannot prove it.
@@ -304,6 +316,7 @@ class EmailSend extends JsonSerializableType
      *   bounceType?: ?string,
      *   campaign?: ?EmailSendCampaign,
      *   campaignId?: ?string,
+     *   captured?: ?bool,
      *   clickedAt?: ?DateTime,
      *   companyId?: ?string,
      *   complainedAt?: ?DateTime,
@@ -311,6 +324,7 @@ class EmailSend extends JsonSerializableType
      *   createdAt?: ?DateTime,
      *   deliveredAt?: ?DateTime,
      *   emailBody?: ?string,
+     *   emailText?: ?string,
      *   emailType?: ?value-of<EmailSendEmailType>,
      *   errorMessage?: ?string,
      *   id?: ?string,
@@ -356,6 +370,7 @@ class EmailSend extends JsonSerializableType
         $this->bounceType = $values['bounceType'] ?? null;
         $this->campaign = $values['campaign'] ?? null;
         $this->campaignId = $values['campaignId'] ?? null;
+        $this->captured = $values['captured'] ?? null;
         $this->clickedAt = $values['clickedAt'] ?? null;
         $this->companyId = $values['companyId'] ?? null;
         $this->complainedAt = $values['complainedAt'] ?? null;
@@ -363,6 +378,7 @@ class EmailSend extends JsonSerializableType
         $this->createdAt = $values['createdAt'] ?? null;
         $this->deliveredAt = $values['deliveredAt'] ?? null;
         $this->emailBody = $values['emailBody'] ?? null;
+        $this->emailText = $values['emailText'] ?? null;
         $this->emailType = $values['emailType'] ?? null;
         $this->errorMessage = $values['errorMessage'] ?? null;
         $this->id = $values['id'] ?? null;

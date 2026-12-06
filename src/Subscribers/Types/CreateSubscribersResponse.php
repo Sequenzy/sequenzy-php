@@ -4,8 +4,8 @@ namespace Sequenzy\Subscribers\Types;
 
 use Sequenzy\Core\Json\JsonSerializableType;
 use Sequenzy\Core\Json\JsonProperty;
-use Sequenzy\Types\SequenceTriggersSkippedReason;
 use Sequenzy\Core\Types\ArrayType;
+use Sequenzy\Types\SequenceTriggersSkippedReason;
 
 class CreateSubscribersResponse extends JsonSerializableType
 {
@@ -14,6 +14,12 @@ class CreateSubscribersResponse extends JsonSerializableType
      */
     #[JsonProperty('optIn')]
     public ?CreateSubscribersResponseOptIn $optIn;
+
+    /**
+     * @var ?array<CreateSubscribersResponseSequencesStartedItem> $sequencesStarted Sequences that started an enrollment during this request, in start order.
+     */
+    #[JsonProperty('sequencesStarted'), ArrayType([CreateSubscribersResponseSequencesStartedItem::class])]
+    public ?array $sequencesStarted;
 
     /**
      * @var ?bool $sequenceTriggersRan
@@ -48,6 +54,7 @@ class CreateSubscribersResponse extends JsonSerializableType
     /**
      * @param array{
      *   optIn?: ?CreateSubscribersResponseOptIn,
+     *   sequencesStarted?: ?array<CreateSubscribersResponseSequencesStartedItem>,
      *   sequenceTriggersRan?: ?bool,
      *   sequenceTriggersSkippedReason?: ?value-of<SequenceTriggersSkippedReason>,
      *   subscriber?: ?CreateSubscribersResponseSubscriber,
@@ -59,6 +66,7 @@ class CreateSubscribersResponse extends JsonSerializableType
         array $values = [],
     ) {
         $this->optIn = $values['optIn'] ?? null;
+        $this->sequencesStarted = $values['sequencesStarted'] ?? null;
         $this->sequenceTriggersRan = $values['sequenceTriggersRan'] ?? null;
         $this->sequenceTriggersSkippedReason = $values['sequenceTriggersSkippedReason'] ?? null;
         $this->subscriber = $values['subscriber'] ?? null;
