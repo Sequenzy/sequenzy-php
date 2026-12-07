@@ -31149,6 +31149,107 @@ $client->subscribers->bulkRemoveTags(
 </dl>
 </details>
 
+<details><summary><code>$client-&gt;subscribers-&gt;bulkUpdate($request) -> ?BulkSubscriberUpdateResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Updates up to 500 existing subscribers in one synchronous request and returns a per-item result in exact input order. Never creates missing contacts (reported as outcome not_found). customAttributesStrategy defaults to merge so setting one custom attribute preserves existing attributes. Pass onlyIfStatus (for example ["not_subscribed"]) to atomically guard status transitions against concurrent opt-outs or bounces; mismatched contacts are skipped with outcome skipped and reason status_mismatch. Automations are skipped unless triggerAutomations is true, which requires the automations:trigger scope. Requires the subscribers:write scope.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->subscribers->bulkUpdate(
+    new BulkSubscriberUpdateRequest([
+        'customAttributesStrategy' => BulkSubscriberUpdateRequestCustomAttributesStrategy::Merge->value,
+        'onlyIfStatus' => [
+            BulkSubscriberUpdateRequestOnlyIfStatusItem::NotSubscribed->value,
+        ],
+        'subscribers' => [
+            new BulkSubscriberUpdateItem([
+                'customAttributes' => [
+                    'consentMigrated' => true,
+                ],
+                'email' => 'info@merchant-one.com',
+                'status' => BulkSubscriberUpdateItemStatus::Active->value,
+            ]),
+            new BulkSubscriberUpdateItem([
+                'customAttributes' => [
+                    'consentMigrated' => true,
+                ],
+                'email' => 'owner@merchant-two.com',
+                'status' => BulkSubscriberUpdateItemStatus::Active->value,
+            ]),
+        ],
+    ]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$customAttributesStrategy:** `?string` — Default strategy for applying customAttributes across the batch. Defaults to merge so setting one attribute preserves existing attributes.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$onlyIfStatus:** `?array` — Optional current-status guard applied atomically to every item in the batch unless overridden per item. Contacts whose current status is not in this list are skipped with outcome skipped and reason status_mismatch.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$subscribers:** `array` — Subscriber updates to apply (1 to 500 items). Duplicate references to the same contact in one request are applied sequentially in input order.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$triggerAutomations:** `?bool` — Whether field-changed or tag-added automations may run for these updates. Defaults to false and requires the automations:trigger scope when true.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>$client-&gt;subscribers-&gt;cancelOperation($id) -> ?SubscriberOperationResponse</code></summary>
 <dl>
 <dd>

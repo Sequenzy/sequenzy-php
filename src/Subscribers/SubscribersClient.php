@@ -17,6 +17,8 @@ use JsonException;
 use Psr\Http\Client\ClientExceptionInterface;
 use Sequenzy\Types\BulkSubscriberTagRequest;
 use Sequenzy\Types\BulkSubscriberTagResponse;
+use Sequenzy\Subscribers\Requests\BulkSubscriberUpdateRequest;
+use Sequenzy\Types\BulkSubscriberUpdateResponse;
 use Sequenzy\Types\SubscriberOperationResponse;
 use Sequenzy\Subscribers\Requests\CreateSubscribersRequest;
 use Sequenzy\Subscribers\Types\CreateSubscribersResponse;
@@ -284,6 +286,83 @@ class SubscribersClient
                     return null;
                 }
                 return BulkSubscriberTagResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Updates up to 500 existing subscribers in one synchronous request and returns a per-item result in exact input order. Never creates missing contacts (reported as outcome not_found). customAttributesStrategy defaults to merge so setting one custom attribute preserves existing attributes. Pass onlyIfStatus (for example ["not_subscribed"]) to atomically guard status transitions against concurrent opt-outs or bounces; mismatched contacts are skipped with outcome skipped and reason status_mismatch. Automations are skipped unless triggerAutomations is true, which requires the automations:trigger scope. Requires the subscribers:write scope.
+     *
+     * Example:
+     * ```php
+     * $client->subscribers->bulkUpdate(
+     *     new BulkSubscriberUpdateRequest([
+     *         'customAttributesStrategy' => BulkSubscriberUpdateRequestCustomAttributesStrategy::Merge->value,
+     *         'onlyIfStatus' => [
+     *             BulkSubscriberUpdateRequestOnlyIfStatusItem::NotSubscribed->value,
+     *         ],
+     *         'subscribers' => [
+     *             new BulkSubscriberUpdateItem([
+     *                 'customAttributes' => [
+     *                     'consentMigrated' => true,
+     *                 ],
+     *                 'email' => 'info@merchant-one.com',
+     *                 'status' => BulkSubscriberUpdateItemStatus::Active->value,
+     *             ]),
+     *             new BulkSubscriberUpdateItem([
+     *                 'customAttributes' => [
+     *                     'consentMigrated' => true,
+     *                 ],
+     *                 'email' => 'owner@merchant-two.com',
+     *                 'status' => BulkSubscriberUpdateItemStatus::Active->value,
+     *             ]),
+     *         ],
+     *     ]),
+     * );
+     * ```
+     *
+     * @param BulkSubscriberUpdateRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?BulkSubscriberUpdateResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function bulkUpdate(BulkSubscriberUpdateRequest $request, ?array $options = null): ?BulkSubscriberUpdateResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "subscribers/bulk",
+                    method: HttpMethod::PATCH,
+                    body: $request,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return BulkSubscriberUpdateResponse::fromJson($json);
             }
         } catch (JsonException $e) {
             throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
