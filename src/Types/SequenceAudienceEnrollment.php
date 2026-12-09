@@ -74,6 +74,12 @@ class SequenceAudienceEnrollment extends JsonSerializableType
     public ?int $includedSubscriberCount;
 
     /**
+     * @var ?DateTime $nextBatchAt Timestamp when the next paced batch is scheduled to run while spreading; null otherwise.
+     */
+    #[JsonProperty('nextBatchAt'), Date(Date::TYPE_DATETIME)]
+    public ?DateTime $nextBatchAt;
+
+    /**
      * @var ?int $processedCount Subscribers scanned so far.
      */
     #[JsonProperty('processedCount')]
@@ -102,6 +108,12 @@ class SequenceAudienceEnrollment extends JsonSerializableType
      */
     #[JsonProperty('source')]
     public ?string $source;
+
+    /**
+     * @var ?int $spreadOverHours Optional rollout window in hours (1 to 168). Null enrolls all at once.
+     */
+    #[JsonProperty('spreadOverHours')]
+    public ?int $spreadOverHours;
 
     /**
      * @var ?DateTime $startedAt
@@ -133,11 +145,13 @@ class SequenceAudienceEnrollment extends JsonSerializableType
      *   estimatedCount?: ?int,
      *   id?: ?string,
      *   includedSubscriberCount?: ?int,
+     *   nextBatchAt?: ?DateTime,
      *   processedCount?: ?int,
      *   scheduledFor?: ?DateTime,
      *   sequenceId?: ?string,
      *   skippedCount?: ?int,
      *   source?: ?string,
+     *   spreadOverHours?: ?int,
      *   startedAt?: ?DateTime,
      *   status?: ?value-of<SequenceAudienceEnrollmentStatus>,
      *   targetNodeId?: ?string,
@@ -156,11 +170,13 @@ class SequenceAudienceEnrollment extends JsonSerializableType
         $this->estimatedCount = $values['estimatedCount'] ?? null;
         $this->id = $values['id'] ?? null;
         $this->includedSubscriberCount = $values['includedSubscriberCount'] ?? null;
+        $this->nextBatchAt = $values['nextBatchAt'] ?? null;
         $this->processedCount = $values['processedCount'] ?? null;
         $this->scheduledFor = $values['scheduledFor'] ?? null;
         $this->sequenceId = $values['sequenceId'] ?? null;
         $this->skippedCount = $values['skippedCount'] ?? null;
         $this->source = $values['source'] ?? null;
+        $this->spreadOverHours = $values['spreadOverHours'] ?? null;
         $this->startedAt = $values['startedAt'] ?? null;
         $this->status = $values['status'] ?? null;
         $this->targetNodeId = $values['targetNodeId'] ?? null;

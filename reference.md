@@ -24930,6 +24930,96 @@ $client->sendingStatus->resume(
 </details>
 
 ## Sequences
+<details><summary><code>$client-&gt;sequences-&gt;applyDraft($sequenceId, $draftId, $request) -> ?ApplyDraftSequencesResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Applies an open sequence draft to the live sequence and records a new sealed version. Pass dryRun: true to preview live-contact impact, three-way auto-merges, and conflicts without mutating live. Active sequences require confirmLiveChange: true. Conflicting live edits require overwriteConflicts: true (or rebasing the draft first).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->sequences->applyDraft(
+    'sequenceId',
+    'draftId',
+    new ApplyDraftSequencesRequest([]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$sequenceId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$draftId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$confirmLiveChange:** `?bool` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$dryRun:** `?bool` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$overwriteConflicts:** `?bool` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>$client-&gt;sequences-&gt;archive($sequenceId) -> ?ArchiveSequencesResponse</code></summary>
 <dl>
 <dd>
@@ -25735,6 +25825,103 @@ $client->sequences->create(
 </dl>
 </details>
 
+<details><summary><code>$client-&gt;sequences-&gt;createDraft($sequenceId, $request) -> ?CreateDraftSequencesResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Stages proposed changes on a dashboard-managed sequence without mutating the live sequence or affecting enrolled contacts. Returns a reviewUrl (?draft=<draftId>) for visual review and comparison in the dashboard. Pass either definition (readable or raw format, preserving step IDs) or fromLive: true.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->sequences->createDraft(
+    'sequenceId',
+    new CreateDraftSequencesRequest([]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$sequenceId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$definition:** `?array` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$format:** `?string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$fromLive:** `?bool` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$summary:** `?string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$title:** `?string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>$client-&gt;sequences-&gt;createFromExample($request) -> ?CreateFromExampleSequencesResponse</code></summary>
 <dl>
 <dd>
@@ -26195,6 +26382,71 @@ $client->sequences->disable(
 </dl>
 </details>
 
+<details><summary><code>$client-&gt;sequences-&gt;discardDraft($sequenceId, $draftId) -> ?DiscardDraftSequencesResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Discards an open draft without mutating the live sequence. Repeating on an already discarded draft returns the discarded draft.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->sequences->discardDraft(
+    'sequenceId',
+    'draftId',
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$sequenceId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$draftId:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>$client-&gt;sequences-&gt;discardEmailVariation($sequenceId, $emailId, $variationId) -> ?DiscardEmailVariationSequencesResponse</code></summary>
 <dl>
 <dd>
@@ -26555,6 +26807,14 @@ $client->sequences->enrollAudience(
 <dd>
 
 **$scheduledFor:** `?DateTime` — Start the run at this moment instead of now (up to one year ahead). The run is created queued with a delayed job and can be cancelled before it starts. A past value starts now.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$spreadOverHours:** `?int` — Optional rollout window in whole hours (1 to 168, up to 7 days) to enroll contacts in evenly spaced batches. Relative delays downstream stay staggered automatically. Omit or pass null to enroll all at once.
     
 </dd>
 </dl>
@@ -27226,7 +27486,97 @@ $client->sequences->getDefinitionById(
 <dl>
 <dd>
 
+**$draftId:** `?string` — Return an open sequence draft snapshot instead of the live sequence.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **$format:** `?string` — raw returns the explicit format. A sequence that nesting cannot describe is returned in the explicit format either way.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$includeIds:** `?bool` — When true, includes each step's stable node ID on the returned definition so edits submitted to sequence drafts preserve step identities without writing generated keys.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;sequences-&gt;getDraft($sequenceId, $draftId, $request) -> ?GetDraftSequencesResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns one sequence draft with its reviewUrl, editable definition (with step IDs), contributors, origin provenance, diff vs. live, and stale/conflict state.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->sequences->getDraft(
+    'sequenceId',
+    'draftId',
+    new GetDraftSequencesRequest([]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$sequenceId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$draftId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$format:** `?string` 
     
 </dd>
 </dl>
@@ -27861,6 +28211,80 @@ $client->sequences->getTestRun(
 </dl>
 </details>
 
+<details><summary><code>$client-&gt;sequences-&gt;getVersion($sequenceId, $versionId, $request) -> ?GetVersionSequencesResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns a historical sequence version with its definition, versionUrl, contributors, origin provenance, parent baseline snapshot/emails, diff vs. its parent version, and diff vs. the current live sequence.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->sequences->getVersion(
+    'sequenceId',
+    'versionId',
+    new GetVersionSequencesRequest([]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$sequenceId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$versionId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$format:** `?string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>$client-&gt;sequences-&gt;list($request) -> ?ListSequencesResponse</code></summary>
 <dl>
 <dd>
@@ -28019,6 +28443,87 @@ $client->sequences->listAudienceEnrollments(
 <dd>
 
 **$limit:** `?int` — Runs to return.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;sequences-&gt;listDrafts($sequenceId, $request) -> ?ListDraftsSequencesResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Lists proposed-changes drafts on a sequence (open drafts by default), including attribution, change summary, stale status, and dashboard reviewUrl.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->sequences->listDrafts(
+    'sequenceId',
+    new ListDraftsSequencesRequest([]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$sequenceId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$includeDiscarded:** `?bool` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$limit:** `?int` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$status:** `?string` 
     
 </dd>
 </dl>
@@ -28617,6 +29122,71 @@ $client->sequences->listTemplates(
 <dd>
 
 **$websiteType:** `?string` — `company` uses the company's own category, `all` lists every template. Other values return 400.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;sequences-&gt;listVersions($sequenceId, $request) -> ?ListVersionsSequencesResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Lists recorded versions for a sequence newest first, including version numbers, authors, sources, timestamps, change summaries, and versionUrl (?version=<versionId>).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->sequences->listVersions(
+    'sequenceId',
+    new ListVersionsSequencesRequest([]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$sequenceId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$limit:** `?int` 
     
 </dd>
 </dl>
@@ -29245,6 +29815,88 @@ $client->sequences->renderStep(
 </dl>
 </details>
 
+<details><summary><code>$client-&gt;sequences-&gt;restoreVersion($sequenceId, $versionId, $request) -> ?RestoreVersionSequencesResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Restores a sequence to a previous version. Defaults to asDraft: true, creating a reviewable proposed-changes draft and returning reviewUrl. Pass asDraft: false (plus confirmLiveChange: true for active sequences) to apply immediately and record a new version.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->sequences->restoreVersion(
+    'sequenceId',
+    'versionId',
+    new RestoreVersionSequencesRequest([]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$sequenceId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$versionId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$asDraft:** `?bool` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$confirmLiveChange:** `?bool` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>$client-&gt;sequences-&gt;resumeEnrollments($sequenceId) -> ?SequenceActionResponse</code></summary>
 <dl>
 <dd>
@@ -29846,6 +30498,71 @@ $client->sequences->unarchive(
 </dl>
 </details>
 
+<details><summary><code>$client-&gt;sequences-&gt;undiscardDraft($sequenceId, $draftId) -> ?UndiscardDraftSequencesResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Reopens a previously discarded sequence draft so it appears in active proposals again.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->sequences->undiscardDraft(
+    'sequenceId',
+    'draftId',
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$sequenceId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$draftId:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>$client-&gt;sequences-&gt;update($sequenceId, $request) -> ?UpdateSequencesResponse</code></summary>
 <dl>
 <dd>
@@ -30318,6 +31035,120 @@ $client->sequences->update(
 <dd>
 
 **$userCancellable:** `?bool` — Whether recipients can cancel this sequence from email preferences.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;sequences-&gt;updateDraft($sequenceId, $draftId, $request) -> ?UpdateDraftSequencesResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Updates an open sequence draft in place (preserving the same reviewUrl). Supports optimistic locking via expectedDraftVersion and three-way rebasing onto the latest live version via rebase: true.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->sequences->updateDraft(
+    'sequenceId',
+    'draftId',
+    new UpdateDraftSequencesRequest([]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$sequenceId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$draftId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$definition:** `?array` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$expectedDraftVersion:** `?int` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$format:** `?string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$rebase:** `?bool` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$summary:** `?string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$title:** `?string` 
     
 </dd>
 </dl>
@@ -38573,6 +39404,112 @@ $client->webhooks->create(
 </dl>
 </details>
 
+<details><summary><code>$client-&gt;webhooks-&gt;createInbound($request) -> ?CreateInboundWebhooksResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Creates a standalone workspace inbound webhook URL and returns the live secret ingest URL. Requires webhooks:write.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->webhooks->createInbound(
+    new CreateInboundWebhooksRequest([
+        'name' => 'name',
+    ]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$eventName:** `?string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$fieldMapping:** `?SequenceInboundWebhookFieldMapping` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$integrationEventKey:** `?string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$integrationSlug:** `?string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$isEnabled:** `?bool` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$name:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$samplePayload:** `?array` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>$client-&gt;webhooks-&gt;delete($id) -> ?DeleteWebhooksResponse</code></summary>
 <dl>
 <dd>
@@ -38618,6 +39555,174 @@ $client->webhooks->delete(
 <dd>
 
 **$id:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;webhooks-&gt;deleteInbound($webhookId) -> ?DeleteInboundWebhooksResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Permanently deletes a detached inbound webhook. Returns 409 while still attached to a sequence trigger. Requires webhooks:delete.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->webhooks->deleteInbound(
+    'webhookId',
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$webhookId:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;webhooks-&gt;detachInbound($webhookId) -> ?DetachInboundWebhooksResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Detaches a sequence-attached inbound webhook so it becomes a standalone workspace webhook with the same live URL, and converts the host sequence trigger node to event_received. Requires webhooks:write and sequences:write. Idempotent if already standalone.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->webhooks->detachInbound(
+    'webhookId',
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$webhookId:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;webhooks-&gt;getInbound($webhookId) -> ?GetInboundWebhooksResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns full details for one inbound webhook, including its live ingest URL. Requires webhooks:write.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->webhooks->getInbound(
+    'webhookId',
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$webhookId:** `string` 
     
 </dd>
 </dl>
@@ -38798,6 +39903,118 @@ $client->webhooks->listDeliveryAttempts(
 </dl>
 </details>
 
+<details><summary><code>$client-&gt;webhooks-&gt;listInbound() -> ?ListInboundWebhooksResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Lists workspace inbound webhooks (standalone and sequence-attached) with masked secret prefixes. Requires webhooks:read.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->webhooks->listInbound();
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;webhooks-&gt;listInboundDeliveries($webhookId, $request) -> ?ListInboundDeliveriesWebhooksResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Lists recent diagnostic delivery logs (last 14 days; sampled under high volume with failures prioritized) for an inbound webhook without exposing the secret URL. Requires webhooks:read.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->webhooks->listInboundDeliveries(
+    'webhookId',
+    new ListInboundDeliveriesWebhooksRequest([]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$webhookId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$limit:** `?int` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$status:** `?string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>$client-&gt;webhooks-&gt;removeSigningSecret($id, $secretId) -> ?RemoveSigningSecretWebhooksResponse</code></summary>
 <dl>
 <dd>
@@ -38917,6 +40134,62 @@ $client->webhooks->replayDelivery(
 <dd>
 
 **$deliveryId:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;webhooks-&gt;rotateInboundSecret($webhookId) -> ?RotateInboundSecretWebhooksResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Replaces the secret token on an inbound webhook and returns its new ingest URL. The old URL stops working immediately. Requires webhooks:write.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->webhooks->rotateInboundSecret(
+    'webhookId',
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$webhookId:** `string` 
     
 </dd>
 </dl>
@@ -39062,6 +40335,119 @@ $client->webhooks->update(
 <dd>
 
 **$url:** `?string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;webhooks-&gt;updateInbound($webhookId, $request) -> ?UpdateInboundWebhooksResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Updates an inbound webhook's name, standalone base eventName, pause/resume toggle (isEnabled), fieldMapping, or samplePayload. Returns 409 when changing eventName on a webhook attached to a sequence trigger. Requires webhooks:write.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->webhooks->updateInbound(
+    'webhookId',
+    new UpdateInboundWebhooksRequest([]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$webhookId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$clearFieldMapping:** `?bool` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$clearSamplePayload:** `?bool` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$eventName:** `?string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$fieldMapping:** `?SequenceInboundWebhookFieldMapping` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$isEnabled:** `?bool` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$name:** `?string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$samplePayload:** `?array` 
     
 </dd>
 </dl>

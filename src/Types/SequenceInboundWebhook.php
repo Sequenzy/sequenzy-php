@@ -35,10 +35,40 @@ class SequenceInboundWebhook extends JsonSerializableType
     public ?string $id;
 
     /**
+     * @var ?string $integrationEventKey
+     */
+    #[JsonProperty('integrationEventKey')]
+    public ?string $integrationEventKey;
+
+    /**
+     * @var ?string $integrationSlug
+     */
+    #[JsonProperty('integrationSlug')]
+    public ?string $integrationSlug;
+
+    /**
+     * @var ?bool $isEnabled
+     */
+    #[JsonProperty('isEnabled')]
+    public ?bool $isEnabled;
+
+    /**
+     * @var ?DateTime $lastReceivedAt
+     */
+    #[JsonProperty('lastReceivedAt'), Date(Date::TYPE_DATETIME)]
+    public ?DateTime $lastReceivedAt;
+
+    /**
      * @var ?SequenceInboundWebhookMappingCheck $mappingCheck Whether the field mapping finds an email in the last payload received, or in a sample saved through this endpoint. An example sample applied from the integration catalog on first setup is not checked. The endpoint answers 200 to every payload it can parse, but skips one without a valid email and creates no subscriber, so a mapping with status email_not_found means received webhooks are being skipped. Null when no mapping is saved.
      */
     #[JsonProperty('mappingCheck')]
     public ?SequenceInboundWebhookMappingCheck $mappingCheck;
+
+    /**
+     * @var ?string $name
+     */
+    #[JsonProperty('name')]
+    public ?string $name;
 
     /**
      * @var ?DateTime $sampleCapturedAt
@@ -65,6 +95,12 @@ class SequenceInboundWebhook extends JsonSerializableType
     public ?string $status;
 
     /**
+     * @var ?DateTime $updatedAt
+     */
+    #[JsonProperty('updatedAt'), Date(Date::TYPE_DATETIME)]
+    public ?DateTime $updatedAt;
+
+    /**
      * @var ?string $url
      */
     #[JsonProperty('url')]
@@ -76,11 +112,17 @@ class SequenceInboundWebhook extends JsonSerializableType
      *   eventName?: ?string,
      *   fieldMapping?: ?SequenceInboundWebhookFieldMapping,
      *   id?: ?string,
+     *   integrationEventKey?: ?string,
+     *   integrationSlug?: ?string,
+     *   isEnabled?: ?bool,
+     *   lastReceivedAt?: ?DateTime,
      *   mappingCheck?: ?SequenceInboundWebhookMappingCheck,
+     *   name?: ?string,
      *   sampleCapturedAt?: ?DateTime,
      *   samplePayload?: ?array<string, mixed>,
      *   secret?: ?string,
      *   status?: ?value-of<SequenceInboundWebhookStatus>,
+     *   updatedAt?: ?DateTime,
      *   url?: ?string,
      * } $values
      */
@@ -91,11 +133,17 @@ class SequenceInboundWebhook extends JsonSerializableType
         $this->eventName = $values['eventName'] ?? null;
         $this->fieldMapping = $values['fieldMapping'] ?? null;
         $this->id = $values['id'] ?? null;
+        $this->integrationEventKey = $values['integrationEventKey'] ?? null;
+        $this->integrationSlug = $values['integrationSlug'] ?? null;
+        $this->isEnabled = $values['isEnabled'] ?? null;
+        $this->lastReceivedAt = $values['lastReceivedAt'] ?? null;
         $this->mappingCheck = $values['mappingCheck'] ?? null;
+        $this->name = $values['name'] ?? null;
         $this->sampleCapturedAt = $values['sampleCapturedAt'] ?? null;
         $this->samplePayload = $values['samplePayload'] ?? null;
         $this->secret = $values['secret'] ?? null;
         $this->status = $values['status'] ?? null;
+        $this->updatedAt = $values['updatedAt'] ?? null;
         $this->url = $values['url'] ?? null;
     }
 

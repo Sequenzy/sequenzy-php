@@ -4,7 +4,8 @@ namespace Sequenzy\Sequences;
 
 use Psr\Http\Client\ClientInterface;
 use Sequenzy\Core\Client\RawClient;
-use Sequenzy\Sequences\Types\ArchiveSequencesResponse;
+use Sequenzy\Sequences\Requests\ApplyDraftSequencesRequest;
+use Sequenzy\Sequences\Types\ApplyDraftSequencesResponse;
 use Sequenzy\Exceptions\SequenzyException;
 use Sequenzy\Exceptions\SequenzyApiException;
 use Sequenzy\Core\Json\JsonApiRequest;
@@ -12,6 +13,7 @@ use Sequenzy\Environments;
 use Sequenzy\Core\Client\HttpMethod;
 use JsonException;
 use Psr\Http\Client\ClientExceptionInterface;
+use Sequenzy\Sequences\Types\ArchiveSequencesResponse;
 use Sequenzy\Sequences\Types\CancelAudienceEnrollmentSequencesResponse;
 use Sequenzy\Sequences\Requests\SequenceEnrollmentCancelRequest;
 use Sequenzy\Types\SequenceEnrollmentCancelResponse;
@@ -21,6 +23,8 @@ use Sequenzy\Sequences\Requests\ConfigureInboundWebhookSequencesRequest;
 use Sequenzy\Sequences\Types\ConfigureInboundWebhookSequencesResponse;
 use Sequenzy\Sequences\Requests\SequenceCreateRequest;
 use Sequenzy\Types\SequenceCreateResponse;
+use Sequenzy\Sequences\Requests\CreateDraftSequencesRequest;
+use Sequenzy\Sequences\Types\CreateDraftSequencesResponse;
 use Sequenzy\Sequences\Requests\CreateFromExampleSequencesRequest;
 use Sequenzy\Sequences\Types\CreateFromExampleSequencesResponse;
 use Sequenzy\Sequences\Requests\CreateFromTemplateSequencesRequest;
@@ -31,6 +35,7 @@ use Sequenzy\Sequences\Types\DeleteSequencesResponse;
 use Sequenzy\Sequences\Types\DeleteGoalSequencesResponse;
 use Sequenzy\Types\SequenceRecurringEnrollmentResponse;
 use Sequenzy\Types\SequenceActionResponse;
+use Sequenzy\Sequences\Types\DiscardDraftSequencesResponse;
 use Sequenzy\Sequences\Types\DiscardEmailVariationSequencesResponse;
 use Sequenzy\Sequences\Requests\DuplicateSequencesRequest;
 use Sequenzy\Sequences\Types\DuplicateSequencesResponse;
@@ -55,6 +60,8 @@ use Sequenzy\Sequences\Requests\GetDefinitionSequencesRequest;
 use Sequenzy\Sequences\Types\GetDefinitionSequencesResponse;
 use Sequenzy\Sequences\Requests\GetDefinitionByIdSequencesRequest;
 use Sequenzy\Sequences\Types\GetDefinitionByIdSequencesResponse;
+use Sequenzy\Sequences\Requests\GetDraftSequencesRequest;
+use Sequenzy\Sequences\Types\GetDraftSequencesResponse;
 use Sequenzy\Types\SequenceEnrollmentGetResponse;
 use Sequenzy\Types\SequenceEnrollmentRealignJobResponse;
 use Sequenzy\Sequences\Types\GetInboundWebhookSequencesResponse;
@@ -65,10 +72,14 @@ use Sequenzy\Sequences\Types\GetStatsSequencesResponse;
 use Sequenzy\Sequences\Requests\GetStepConditionalBlockStatsAliasSequencesRequest;
 use Sequenzy\Sequences\Types\GetStepConditionalBlockStatsAliasSequencesResponse;
 use Sequenzy\Types\SequenceTestRunResponse;
+use Sequenzy\Sequences\Requests\GetVersionSequencesRequest;
+use Sequenzy\Sequences\Types\GetVersionSequencesResponse;
 use Sequenzy\Sequences\Requests\ListSequencesRequest;
 use Sequenzy\Sequences\Types\ListSequencesResponse;
 use Sequenzy\Sequences\Requests\ListAudienceEnrollmentsSequencesRequest;
 use Sequenzy\Sequences\Types\ListAudienceEnrollmentsSequencesResponse;
+use Sequenzy\Sequences\Requests\ListDraftsSequencesRequest;
+use Sequenzy\Sequences\Types\ListDraftsSequencesResponse;
 use Sequenzy\Sequences\Types\ListEmailVariationsSequencesResponse;
 use Sequenzy\Sequences\Requests\ListEnrollmentsSequencesRequest;
 use Sequenzy\Types\SequenceEnrollmentListResponse;
@@ -79,6 +90,8 @@ use Sequenzy\Sequences\Requests\ListStepConditionalBlockSubscribersAliasSequence
 use Sequenzy\Sequences\Types\ListStepConditionalBlockSubscribersAliasSequencesResponse;
 use Sequenzy\Sequences\Requests\ListTemplatesSequencesRequest;
 use Sequenzy\Sequences\Types\ListTemplatesSequencesResponse;
+use Sequenzy\Sequences\Requests\ListVersionsSequencesRequest;
+use Sequenzy\Sequences\Types\ListVersionsSequencesResponse;
 use Sequenzy\Sequences\Requests\SequenceEnrollmentMoveRequest;
 use Sequenzy\Types\SequenceEnrollmentMoveResponse;
 use Sequenzy\Sequences\Requests\SequenceEnrollmentPauseRequest;
@@ -91,6 +104,8 @@ use Sequenzy\Sequences\Requests\SequenceEnrollmentRealignRequest;
 use Sequenzy\Types\SequenceEnrollmentRealignResponse;
 use Sequenzy\Sequences\Requests\RenderStepSequencesRequest;
 use Sequenzy\Types\RenderEmailResponse;
+use Sequenzy\Sequences\Requests\RestoreVersionSequencesRequest;
+use Sequenzy\Sequences\Types\RestoreVersionSequencesResponse;
 use Sequenzy\Sequences\Requests\SequenceEnrollmentResumeRequest;
 use Sequenzy\Types\SequenceEnrollmentResumeResponse;
 use Sequenzy\Sequences\Types\RotateInboundWebhookSecretSequencesResponse;
@@ -101,8 +116,11 @@ use Sequenzy\Sequences\Requests\SimulateSequencesRequest;
 use Sequenzy\Sequences\Types\SimulateSequencesResponse;
 use Sequenzy\Sequences\Requests\StartTestRunSequencesRequest;
 use Sequenzy\Sequences\Types\UnarchiveSequencesResponse;
+use Sequenzy\Sequences\Types\UndiscardDraftSequencesResponse;
 use Sequenzy\Sequences\Requests\SequenceUpdateRequest;
 use Sequenzy\Sequences\Types\UpdateSequencesResponse;
+use Sequenzy\Sequences\Requests\UpdateDraftSequencesRequest;
+use Sequenzy\Sequences\Types\UpdateDraftSequencesResponse;
 use Sequenzy\Sequences\Requests\UpdateGoalSequencesRequest;
 use Sequenzy\Sequences\Types\UpdateGoalSequencesResponse;
 use Sequenzy\Sequences\Requests\UseEmailVariationSequencesRequest;
@@ -142,6 +160,66 @@ class SequencesClient
     ) {
         $this->client = $client;
         $this->options = $options ?? [];
+    }
+
+    /**
+     * Applies an open sequence draft to the live sequence and records a new sealed version. Pass dryRun: true to preview live-contact impact, three-way auto-merges, and conflicts without mutating live. Active sequences require confirmLiveChange: true. Conflicting live edits require overwriteConflicts: true (or rebasing the draft first).
+     *
+     * Example:
+     * ```php
+     * $client->sequences->applyDraft(
+     *     'sequenceId',
+     *     'draftId',
+     *     new ApplyDraftSequencesRequest([]),
+     * );
+     * ```
+     *
+     * @param string $sequenceId
+     * @param string $draftId
+     * @param ApplyDraftSequencesRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?ApplyDraftSequencesResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function applyDraft(string $sequenceId, string $draftId, ApplyDraftSequencesRequest $request = new ApplyDraftSequencesRequest(), ?array $options = null): ?ApplyDraftSequencesResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "sequences/{$sequenceId}/drafts/{$draftId}/apply",
+                    method: HttpMethod::POST,
+                    body: $request,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return ApplyDraftSequencesResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
     }
 
     /**
@@ -483,6 +561,64 @@ class SequencesClient
                     return null;
                 }
                 return SequenceCreateResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Stages proposed changes on a dashboard-managed sequence without mutating the live sequence or affecting enrolled contacts. Returns a reviewUrl (?draft=<draftId>) for visual review and comparison in the dashboard. Pass either definition (readable or raw format, preserving step IDs) or fromLive: true.
+     *
+     * Example:
+     * ```php
+     * $client->sequences->createDraft(
+     *     'sequenceId',
+     *     new CreateDraftSequencesRequest([]),
+     * );
+     * ```
+     *
+     * @param string $sequenceId
+     * @param CreateDraftSequencesRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?CreateDraftSequencesResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function createDraft(string $sequenceId, CreateDraftSequencesRequest $request = new CreateDraftSequencesRequest(), ?array $options = null): ?CreateDraftSequencesResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "sequences/{$sequenceId}/drafts",
+                    method: HttpMethod::POST,
+                    body: $request,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return CreateDraftSequencesResponse::fromJson($json);
             }
         } catch (JsonException $e) {
             throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
@@ -877,6 +1013,63 @@ class SequencesClient
                     return null;
                 }
                 return SequenceActionResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Discards an open draft without mutating the live sequence. Repeating on an already discarded draft returns the discarded draft.
+     *
+     * Example:
+     * ```php
+     * $client->sequences->discardDraft(
+     *     'sequenceId',
+     *     'draftId',
+     * );
+     * ```
+     *
+     * @param string $sequenceId
+     * @param string $draftId
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?DiscardDraftSequencesResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function discardDraft(string $sequenceId, string $draftId, ?array $options = null): ?DiscardDraftSequencesResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "sequences/{$sequenceId}/drafts/{$draftId}/discard",
+                    method: HttpMethod::POST,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return DiscardDraftSequencesResponse::fromJson($json);
             }
         } catch (JsonException $e) {
             throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
@@ -1695,8 +1888,14 @@ class SequencesClient
     {
         $options = array_merge($this->options, $options ?? []);
         $query = [];
+        if ($request->draftId != null) {
+            $query['draftId'] = $request->draftId;
+        }
         if ($request->format != null) {
             $query['format'] = $request->format;
+        }
+        if ($request->includeIds != null) {
+            $query['includeIds'] = $request->includeIds;
         }
         try {
             $response = $this->client->sendRequest(
@@ -1715,6 +1914,70 @@ class SequencesClient
                     return null;
                 }
                 return GetDefinitionByIdSequencesResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Returns one sequence draft with its reviewUrl, editable definition (with step IDs), contributors, origin provenance, diff vs. live, and stale/conflict state.
+     *
+     * Example:
+     * ```php
+     * $client->sequences->getDraft(
+     *     'sequenceId',
+     *     'draftId',
+     *     new GetDraftSequencesRequest([]),
+     * );
+     * ```
+     *
+     * @param string $sequenceId
+     * @param string $draftId
+     * @param GetDraftSequencesRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?GetDraftSequencesResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function getDraft(string $sequenceId, string $draftId, GetDraftSequencesRequest $request = new GetDraftSequencesRequest(), ?array $options = null): ?GetDraftSequencesResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        $query = [];
+        if ($request->format != null) {
+            $query['format'] = $request->format;
+        }
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "sequences/{$sequenceId}/drafts/{$draftId}",
+                    method: HttpMethod::GET,
+                    query: $query,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return GetDraftSequencesResponse::fromJson($json);
             }
         } catch (JsonException $e) {
             throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
@@ -2240,6 +2503,70 @@ class SequencesClient
     }
 
     /**
+     * Returns a historical sequence version with its definition, versionUrl, contributors, origin provenance, parent baseline snapshot/emails, diff vs. its parent version, and diff vs. the current live sequence.
+     *
+     * Example:
+     * ```php
+     * $client->sequences->getVersion(
+     *     'sequenceId',
+     *     'versionId',
+     *     new GetVersionSequencesRequest([]),
+     * );
+     * ```
+     *
+     * @param string $sequenceId
+     * @param string $versionId
+     * @param GetVersionSequencesRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?GetVersionSequencesResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function getVersion(string $sequenceId, string $versionId, GetVersionSequencesRequest $request = new GetVersionSequencesRequest(), ?array $options = null): ?GetVersionSequencesResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        $query = [];
+        if ($request->format != null) {
+            $query['format'] = $request->format;
+        }
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "sequences/{$sequenceId}/versions/{$versionId}",
+                    method: HttpMethod::GET,
+                    query: $query,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return GetVersionSequencesResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
      * Returns matching automation sequences, newest first. Omit limit and offset to return all matches; either parameter enables pagination (default page size 50, capped at 100).
      *
      * Example:
@@ -2366,6 +2693,74 @@ class SequencesClient
                     return null;
                 }
                 return ListAudienceEnrollmentsSequencesResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Lists proposed-changes drafts on a sequence (open drafts by default), including attribution, change summary, stale status, and dashboard reviewUrl.
+     *
+     * Example:
+     * ```php
+     * $client->sequences->listDrafts(
+     *     'sequenceId',
+     *     new ListDraftsSequencesRequest([]),
+     * );
+     * ```
+     *
+     * @param string $sequenceId
+     * @param ListDraftsSequencesRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?ListDraftsSequencesResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function listDrafts(string $sequenceId, ListDraftsSequencesRequest $request = new ListDraftsSequencesRequest(), ?array $options = null): ?ListDraftsSequencesResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        $query = [];
+        if ($request->includeDiscarded != null) {
+            $query['includeDiscarded'] = $request->includeDiscarded;
+        }
+        if ($request->limit != null) {
+            $query['limit'] = $request->limit;
+        }
+        if ($request->status != null) {
+            $query['status'] = $request->status;
+        }
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "sequences/{$sequenceId}/drafts",
+                    method: HttpMethod::GET,
+                    query: $query,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return ListDraftsSequencesResponse::fromJson($json);
             }
         } catch (JsonException $e) {
             throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
@@ -2821,6 +3216,68 @@ class SequencesClient
     }
 
     /**
+     * Lists recorded versions for a sequence newest first, including version numbers, authors, sources, timestamps, change summaries, and versionUrl (?version=<versionId>).
+     *
+     * Example:
+     * ```php
+     * $client->sequences->listVersions(
+     *     'sequenceId',
+     *     new ListVersionsSequencesRequest([]),
+     * );
+     * ```
+     *
+     * @param string $sequenceId
+     * @param ListVersionsSequencesRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?ListVersionsSequencesResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function listVersions(string $sequenceId, ListVersionsSequencesRequest $request = new ListVersionsSequencesRequest(), ?array $options = null): ?ListVersionsSequencesResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        $query = [];
+        if ($request->limit != null) {
+            $query['limit'] = $request->limit;
+        }
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "sequences/{$sequenceId}/versions",
+                    method: HttpMethod::GET,
+                    query: $query,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return ListVersionsSequencesResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
      * Releases a bounded batch of contacts off one sequence step and onto another, keeping their existing enrollment, entry event properties, and stop-condition snapshots. Moved contacts become active on the target step immediately. Defaults to a dry run; each call is capped at 500 and is never drained automatically, so repeat the request while remainingCount is above zero. Works while new enrollment is paused, because the contacts are already enrolled.
      *
      * Example:
@@ -3237,6 +3694,66 @@ class SequencesClient
                     return null;
                 }
                 return RenderEmailResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Restores a sequence to a previous version. Defaults to asDraft: true, creating a reviewable proposed-changes draft and returning reviewUrl. Pass asDraft: false (plus confirmLiveChange: true for active sequences) to apply immediately and record a new version.
+     *
+     * Example:
+     * ```php
+     * $client->sequences->restoreVersion(
+     *     'sequenceId',
+     *     'versionId',
+     *     new RestoreVersionSequencesRequest([]),
+     * );
+     * ```
+     *
+     * @param string $sequenceId
+     * @param string $versionId
+     * @param RestoreVersionSequencesRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?RestoreVersionSequencesResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function restoreVersion(string $sequenceId, string $versionId, RestoreVersionSequencesRequest $request = new RestoreVersionSequencesRequest(), ?array $options = null): ?RestoreVersionSequencesResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "sequences/{$sequenceId}/versions/{$versionId}/restore",
+                    method: HttpMethod::POST,
+                    body: $request,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return RestoreVersionSequencesResponse::fromJson($json);
             }
         } catch (JsonException $e) {
             throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
@@ -3737,6 +4254,63 @@ class SequencesClient
     }
 
     /**
+     * Reopens a previously discarded sequence draft so it appears in active proposals again.
+     *
+     * Example:
+     * ```php
+     * $client->sequences->undiscardDraft(
+     *     'sequenceId',
+     *     'draftId',
+     * );
+     * ```
+     *
+     * @param string $sequenceId
+     * @param string $draftId
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?UndiscardDraftSequencesResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function undiscardDraft(string $sequenceId, string $draftId, ?array $options = null): ?UndiscardDraftSequencesResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "sequences/{$sequenceId}/drafts/{$draftId}/undiscard",
+                    method: HttpMethod::POST,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return UndiscardDraftSequencesResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
      * Updates sequence settings and content, inserts linear or branching steps, or performs revision-guarded graph edits. Marketer account keys must choose existing sender and Reply-To profiles; requests requiring new profiles return 400 before creating profiles, labels, or campaign/sequence changes, including nested steps and branches.
      *
      * Example:
@@ -3783,6 +4357,66 @@ class SequencesClient
                     return null;
                 }
                 return UpdateSequencesResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Updates an open sequence draft in place (preserving the same reviewUrl). Supports optimistic locking via expectedDraftVersion and three-way rebasing onto the latest live version via rebase: true.
+     *
+     * Example:
+     * ```php
+     * $client->sequences->updateDraft(
+     *     'sequenceId',
+     *     'draftId',
+     *     new UpdateDraftSequencesRequest([]),
+     * );
+     * ```
+     *
+     * @param string $sequenceId
+     * @param string $draftId
+     * @param UpdateDraftSequencesRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?UpdateDraftSequencesResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function updateDraft(string $sequenceId, string $draftId, UpdateDraftSequencesRequest $request = new UpdateDraftSequencesRequest(), ?array $options = null): ?UpdateDraftSequencesResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "sequences/{$sequenceId}/drafts/{$draftId}",
+                    method: HttpMethod::PUT,
+                    body: $request,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return UpdateDraftSequencesResponse::fromJson($json);
             }
         } catch (JsonException $e) {
             throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);

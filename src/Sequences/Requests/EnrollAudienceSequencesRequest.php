@@ -30,6 +30,12 @@ class EnrollAudienceSequencesRequest extends JsonSerializableType
     public ?DateTime $scheduledFor;
 
     /**
+     * @var ?int $spreadOverHours Optional rollout window in whole hours (1 to 168, up to 7 days) to enroll contacts in evenly spaced batches. Relative delays downstream stay staggered automatically. Omit or pass null to enroll all at once.
+     */
+    #[JsonProperty('spreadOverHours')]
+    public ?int $spreadOverHours;
+
+    /**
      * @var ?string $targetNodeId Step to start contacts at. Defaults to the first step after the trigger. Cannot be a trigger node.
      */
     #[JsonProperty('targetNodeId')]
@@ -40,6 +46,7 @@ class EnrollAudienceSequencesRequest extends JsonSerializableType
      *   audience: SequenceAudience,
      *   data?: ?array<string, mixed>,
      *   scheduledFor?: ?DateTime,
+     *   spreadOverHours?: ?int,
      *   targetNodeId?: ?string,
      * } $values
      */
@@ -49,6 +56,7 @@ class EnrollAudienceSequencesRequest extends JsonSerializableType
         $this->audience = $values['audience'];
         $this->data = $values['data'] ?? null;
         $this->scheduledFor = $values['scheduledFor'] ?? null;
+        $this->spreadOverHours = $values['spreadOverHours'] ?? null;
         $this->targetNodeId = $values['targetNodeId'] ?? null;
     }
 }
