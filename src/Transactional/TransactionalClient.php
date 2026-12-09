@@ -546,8 +546,29 @@ class TransactionalClient
     {
         $options = array_merge($this->options, $options ?? []);
         $headers = [];
-        if ($request->idempotencyKey != null) {
+        $hasCallerIdempotencyKey = false;
+        if ($request->idempotencyKey !== null && trim($request->idempotencyKey) !== '') {
             $headers['Idempotency-Key'] = $request->idempotencyKey;
+            $hasCallerIdempotencyKey = true;
+        } else {
+            foreach ([$this->client->options['headers'] ?? [], $options['headers'] ?? []] as $headerBag) {
+                if (!is_array($headerBag)) {
+                    continue;
+                }
+                foreach ($headerBag as $headerName => $headerValue) {
+                    if (strtolower((string) $headerName) === 'idempotency-key' && is_string($headerValue) && trim($headerValue) !== '') {
+                        $hasCallerIdempotencyKey = true;
+                        break 2;
+                    }
+                }
+            }
+        }
+        $effectiveMaxRetries = $options['maxRetries'] ?? $this->client->options['maxRetries'] ?? 2;
+        if (!$hasCallerIdempotencyKey && $effectiveMaxRetries > 0) {
+            $bytes = random_bytes(16);
+            $bytes[6] = chr((ord($bytes[6]) & 0x0f) | 0x40);
+            $bytes[8] = chr((ord($bytes[8]) & 0x3f) | 0x80);
+            $headers['Idempotency-Key'] = 'seq-sdk-' . vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4));
         }
         try {
             $response = $this->client->sendRequest(
