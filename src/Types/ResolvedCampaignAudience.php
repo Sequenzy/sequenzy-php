@@ -51,6 +51,12 @@ class ResolvedCampaignAudience extends JsonSerializableType
     public ?array $includedSubscriberIds;
 
     /**
+     * @var ?value-of<ResolvedCampaignAudienceIncludeJoinOperator> $includeJoinOperator How multiple include rules combine when type is "rules" ("or" by default, "and" for intersection). Null for non-rules targeting.
+     */
+    #[JsonProperty('includeJoinOperator')]
+    public ?string $includeJoinOperator;
+
+    /**
      * @var ?bool $isUnset True when targeting has never been set, so scheduling sends to every active subscriber.
      */
     #[JsonProperty('isUnset')]
@@ -89,6 +95,7 @@ class ResolvedCampaignAudience extends JsonSerializableType
      *   filters?: ?array<array<string, mixed>>,
      *   include?: ?array<ResolvedAudienceRule>,
      *   includedSubscriberIds?: ?array<string>,
+     *   includeJoinOperator?: ?value-of<ResolvedCampaignAudienceIncludeJoinOperator>,
      *   isUnset?: ?bool,
      *   lists?: ?array<ResolvedAudienceEntity>,
      *   segments?: ?array<ResolvedAudienceEntity>,
@@ -106,6 +113,7 @@ class ResolvedCampaignAudience extends JsonSerializableType
         $this->filters = $values['filters'] ?? null;
         $this->include = $values['include'] ?? null;
         $this->includedSubscriberIds = $values['includedSubscriberIds'] ?? null;
+        $this->includeJoinOperator = $values['includeJoinOperator'] ?? null;
         $this->isUnset = $values['isUnset'] ?? null;
         $this->lists = $values['lists'] ?? null;
         $this->segments = $values['segments'] ?? null;
