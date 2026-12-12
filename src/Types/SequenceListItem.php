@@ -44,6 +44,7 @@ class SequenceListItem extends JsonSerializableType
      *   pauseReason?: ?string,
      *   pauseSource?: ?string,
      *   processesExistingEnrollments?: ?bool,
+     *   publicName?: ?string,
      *   recurringEnrollment?: ?SequenceRecurringEnrollment,
      *   replyProfileId?: ?string,
      *   replyToEmail?: ?string,
@@ -87,6 +88,7 @@ class SequenceListItem extends JsonSerializableType
         $this->pauseReason = $values['pauseReason'] ?? null;
         $this->pauseSource = $values['pauseSource'] ?? null;
         $this->processesExistingEnrollments = $values['processesExistingEnrollments'] ?? null;
+        $this->publicName = $values['publicName'] ?? null;
         $this->recurringEnrollment = $values['recurringEnrollment'] ?? null;
         $this->replyProfileId = $values['replyProfileId'] ?? null;
         $this->replyToEmail = $values['replyToEmail'] ?? null;

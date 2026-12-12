@@ -5,6 +5,7 @@ namespace Sequenzy\Sequences\Requests;
 use Sequenzy\Core\Json\JsonSerializableType;
 use Sequenzy\Types\SequenceInboundWebhookFieldMapping;
 use Sequenzy\Core\Json\JsonProperty;
+use Sequenzy\Sequences\Types\ConfigureInboundWebhookSequencesRequestOptInMode;
 use Sequenzy\Core\Types\ArrayType;
 
 class ConfigureInboundWebhookSequencesRequest extends JsonSerializableType
@@ -16,6 +17,12 @@ class ConfigureInboundWebhookSequencesRequest extends JsonSerializableType
     public ?SequenceInboundWebhookFieldMapping $fieldMapping;
 
     /**
+     * @var ?value-of<ConfigureInboundWebhookSequencesRequestOptInMode> $optInMode Double opt-in behavior for brand-new contacts created by this webhook (`default` follows workspace double opt-in; `confirmed` creates brand-new contacts as active immediately while keeping existing unsubscribed/bounced contacts suppressed).
+     */
+    #[JsonProperty('optInMode')]
+    public ?string $optInMode;
+
+    /**
      * @var ?array<string, mixed> $samplePayload
      */
     #[JsonProperty('samplePayload'), ArrayType(['string' => 'mixed'])]
@@ -24,6 +31,7 @@ class ConfigureInboundWebhookSequencesRequest extends JsonSerializableType
     /**
      * @param array{
      *   fieldMapping?: ?SequenceInboundWebhookFieldMapping,
+     *   optInMode?: ?value-of<ConfigureInboundWebhookSequencesRequestOptInMode>,
      *   samplePayload?: ?array<string, mixed>,
      * } $values
      */
@@ -31,6 +39,7 @@ class ConfigureInboundWebhookSequencesRequest extends JsonSerializableType
         array $values = [],
     ) {
         $this->fieldMapping = $values['fieldMapping'] ?? null;
+        $this->optInMode = $values['optInMode'] ?? null;
         $this->samplePayload = $values['samplePayload'] ?? null;
     }
 }

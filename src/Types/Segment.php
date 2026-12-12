@@ -4,15 +4,35 @@ namespace Sequenzy\Types;
 
 use Sequenzy\Core\Json\JsonSerializableType;
 use Sequenzy\Core\Json\JsonProperty;
+use DateTime;
+use Sequenzy\Core\Types\Date;
 use Sequenzy\Core\Types\ArrayType;
 
 class Segment extends JsonSerializableType
 {
     /**
-     * @var ?int $activeSubscriberCount
+     * @var ?int $activeSubscriberCount Active matched contacts eligible for campaigns, or null when a count is unavailable.
      */
     #[JsonProperty('activeSubscriberCount')]
     public ?int $activeSubscriberCount;
+
+    /**
+     * @var ?bool $approximate Present and true when counts were served from a cached snapshot rather than recomputed live.
+     */
+    #[JsonProperty('approximate')]
+    public ?bool $approximate;
+
+    /**
+     * @var ?DateTime $countedAt ISO 8601 timestamp when the returned count was computed.
+     */
+    #[JsonProperty('countedAt'), Date(Date::TYPE_DATETIME)]
+    public ?DateTime $countedAt;
+
+    /**
+     * @var ?bool $countUnavailable Present and true when no cached count was available or a live count exceeded its time budget.
+     */
+    #[JsonProperty('countUnavailable')]
+    public ?bool $countUnavailable;
 
     /**
      * @var ?value-of<SegmentFilterJoinOperator> $filterJoinOperator
@@ -51,7 +71,7 @@ class Segment extends JsonSerializableType
     public ?FilterGroup $root;
 
     /**
-     * @var ?int $subscriberCount
+     * @var ?int $subscriberCount Total matched contacts of any status, or null when a count is unavailable.
      */
     #[JsonProperty('subscriberCount')]
     public ?int $subscriberCount;
@@ -59,6 +79,9 @@ class Segment extends JsonSerializableType
     /**
      * @param array{
      *   activeSubscriberCount?: ?int,
+     *   approximate?: ?bool,
+     *   countedAt?: ?DateTime,
+     *   countUnavailable?: ?bool,
      *   filterJoinOperator?: ?value-of<SegmentFilterJoinOperator>,
      *   filters?: ?array<FilterLeaf>,
      *   format?: ?value-of<SegmentFormat>,
@@ -72,6 +95,9 @@ class Segment extends JsonSerializableType
         array $values = [],
     ) {
         $this->activeSubscriberCount = $values['activeSubscriberCount'] ?? null;
+        $this->approximate = $values['approximate'] ?? null;
+        $this->countedAt = $values['countedAt'] ?? null;
+        $this->countUnavailable = $values['countUnavailable'] ?? null;
         $this->filterJoinOperator = $values['filterJoinOperator'] ?? null;
         $this->filters = $values['filters'] ?? null;
         $this->format = $values['format'] ?? null;

@@ -8,7 +8,7 @@ use Sequenzy\Core\Json\JsonProperty;
 use Sequenzy\Core\Types\ArrayType;
 
 /**
- * Update Subscriber config. String values may use standalone trigger-event merge tags such as {{event.plan}}, {{event.amount}}, or {{event.active}}. Number and boolean values are coerced after resolution.
+ * Update Subscriber config. String values may use standalone trigger-event merge tags such as {{event.plan}}, {{event.subscription[0].plan}}, {{event.amount}}, or {{event.active}}. A missing value without a fallback skips the field. Number and boolean values are coerced after resolution.
  *
  * @property ?array<SubscriberUpdateConfigCustomAttributeUpdatesItem> $customAttributeUpdates
  * @property ?string $firstName

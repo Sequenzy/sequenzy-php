@@ -71,6 +71,12 @@ class SequenceInboundWebhook extends JsonSerializableType
     public ?string $name;
 
     /**
+     * @var ?value-of<SequenceInboundWebhookOptInMode> $optInMode Double opt-in behavior for brand-new contacts created by this webhook. Use `confirmed` to create new contacts as active immediately even when workspace double opt-in is enabled. Existing unsubscribed or bounced contacts stay suppressed.
+     */
+    #[JsonProperty('optInMode')]
+    public ?string $optInMode;
+
+    /**
      * @var ?DateTime $sampleCapturedAt
      */
     #[JsonProperty('sampleCapturedAt'), Date(Date::TYPE_DATETIME)]
@@ -118,6 +124,7 @@ class SequenceInboundWebhook extends JsonSerializableType
      *   lastReceivedAt?: ?DateTime,
      *   mappingCheck?: ?SequenceInboundWebhookMappingCheck,
      *   name?: ?string,
+     *   optInMode?: ?value-of<SequenceInboundWebhookOptInMode>,
      *   sampleCapturedAt?: ?DateTime,
      *   samplePayload?: ?array<string, mixed>,
      *   secret?: ?string,
@@ -139,6 +146,7 @@ class SequenceInboundWebhook extends JsonSerializableType
         $this->lastReceivedAt = $values['lastReceivedAt'] ?? null;
         $this->mappingCheck = $values['mappingCheck'] ?? null;
         $this->name = $values['name'] ?? null;
+        $this->optInMode = $values['optInMode'] ?? null;
         $this->sampleCapturedAt = $values['sampleCapturedAt'] ?? null;
         $this->samplePayload = $values['samplePayload'] ?? null;
         $this->secret = $values['secret'] ?? null;

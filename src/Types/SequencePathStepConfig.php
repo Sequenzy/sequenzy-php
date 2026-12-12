@@ -81,7 +81,7 @@ class SequencePathStepConfig extends JsonSerializableType
     public ?string $eventName;
 
     /**
-     * @var ?string $fieldName logic_condition. Subscriber attribute name/path for field comparisons.
+     * @var ?string $fieldName logic_condition. Subscriber attribute or entry event path such as event.subscription[0].event for the first item or event.subscription[].event for any item.
      */
     #[JsonProperty('fieldName')]
     public ?string $fieldName;

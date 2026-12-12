@@ -92,6 +92,12 @@ class SequenceCreateResponseSequence extends JsonSerializableType
     public ?bool $processesExistingEnrollments;
 
     /**
+     * @var ?string $publicName Optional subscriber-facing display name shown on the unsubscribe and preferences page when `userCancellable` is enabled. `null` falls back to `name`.
+     */
+    #[JsonProperty('publicName')]
+    public ?string $publicName;
+
+    /**
      * @var ?SequenceSendingWindow $sendingWindow
      */
     #[JsonProperty('sendingWindow')]
@@ -143,6 +149,7 @@ class SequenceCreateResponseSequence extends JsonSerializableType
      *   name?: ?string,
      *   nodeCount?: ?float,
      *   processesExistingEnrollments?: ?bool,
+     *   publicName?: ?string,
      *   sendingWindow?: ?SequenceSendingWindow,
      *   sendToNotSubscribed?: ?bool,
      *   status?: ?value-of<SequenceStatus>,
@@ -168,6 +175,7 @@ class SequenceCreateResponseSequence extends JsonSerializableType
         $this->name = $values['name'] ?? null;
         $this->nodeCount = $values['nodeCount'] ?? null;
         $this->processesExistingEnrollments = $values['processesExistingEnrollments'] ?? null;
+        $this->publicName = $values['publicName'] ?? null;
         $this->sendingWindow = $values['sendingWindow'] ?? null;
         $this->sendToNotSubscribed = $values['sendToNotSubscribed'] ?? null;
         $this->status = $values['status'] ?? null;

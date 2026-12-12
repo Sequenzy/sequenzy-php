@@ -122,6 +122,12 @@ class UpdateSequencesResponseSequence extends JsonSerializableType
     public ?string $name;
 
     /**
+     * @var ?string $publicName Optional subscriber-facing display name shown on the unsubscribe and preferences page when `userCancellable` is enabled. `null` falls back to `name`.
+     */
+    #[JsonProperty('publicName')]
+    public ?string $publicName;
+
+    /**
      * @var ?float $replacedEdgeCount Number of edges in the committed graph after a structural graph edit.
      */
     #[JsonProperty('replacedEdgeCount')]
@@ -189,6 +195,7 @@ class UpdateSequencesResponseSequence extends JsonSerializableType
      *   migratedRecipientCount?: ?float,
      *   movedNodeId?: ?string,
      *   name?: ?string,
+     *   publicName?: ?string,
      *   replacedEdgeCount?: ?float,
      *   sendingWindow?: ?SequenceSendingWindow,
      *   sendToNotSubscribed?: ?bool,
@@ -220,6 +227,7 @@ class UpdateSequencesResponseSequence extends JsonSerializableType
         $this->migratedRecipientCount = $values['migratedRecipientCount'] ?? null;
         $this->movedNodeId = $values['movedNodeId'] ?? null;
         $this->name = $values['name'] ?? null;
+        $this->publicName = $values['publicName'] ?? null;
         $this->replacedEdgeCount = $values['replacedEdgeCount'] ?? null;
         $this->sendingWindow = $values['sendingWindow'] ?? null;
         $this->sendToNotSubscribed = $values['sendToNotSubscribed'] ?? null;

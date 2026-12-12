@@ -206,6 +206,12 @@ class SequenceCreateRequest extends JsonSerializableType
     public ?array $propertyFilters;
 
     /**
+     * @var ?string $publicName Optional subscriber-facing display name shown on the unsubscribe and preferences page when `userCancellable` is enabled. Falls back to `name` when omitted, null, or blank.
+     */
+    #[JsonProperty('publicName')]
+    public ?string $publicName;
+
+    /**
      * @var ?string $replyProfileId Existing reply profile ID. It already supplies both the Reply-To address and display name, so send it on its own and omit replyTo and replyToName.
      */
     #[JsonProperty('replyProfileId')]
@@ -328,6 +334,7 @@ class SequenceCreateRequest extends JsonSerializableType
      *   listScope?: ?value-of<SequenceCreateRequestListScope>,
      *   minCount?: ?float,
      *   propertyFilters?: ?array<SequenceTriggerPropertyFilter>,
+     *   publicName?: ?string,
      *   replyProfileId?: ?string,
      *   replyTo?: ?string,
      *   replyToName?: ?string,
@@ -379,6 +386,7 @@ class SequenceCreateRequest extends JsonSerializableType
         $this->minCount = $values['minCount'] ?? null;
         $this->name = $values['name'];
         $this->propertyFilters = $values['propertyFilters'] ?? null;
+        $this->publicName = $values['publicName'] ?? null;
         $this->replyProfileId = $values['replyProfileId'] ?? null;
         $this->replyTo = $values['replyTo'] ?? null;
         $this->replyToName = $values['replyToName'] ?? null;

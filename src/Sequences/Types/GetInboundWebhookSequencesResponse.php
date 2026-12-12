@@ -4,10 +4,17 @@ namespace Sequenzy\Sequences\Types;
 
 use Sequenzy\Core\Json\JsonSerializableType;
 use Sequenzy\Core\Json\JsonProperty;
+use Sequenzy\Core\Types\ArrayType;
 use Sequenzy\Types\SequenceInboundWebhook;
 
 class GetInboundWebhookSequencesResponse extends JsonSerializableType
 {
+    /**
+     * @var ?array<GetInboundWebhookSequencesResponseConditionPreviewsItem> $conditionPreviews Saved trigger decisions, null without a sample and empty without trigger-data rules. Each step is evaluated independently.
+     */
+    #[JsonProperty('conditionPreviews'), ArrayType([GetInboundWebhookSequencesResponseConditionPreviewsItem::class])]
+    public ?array $conditionPreviews;
+
     /**
      * @var ?bool $success
      */
@@ -22,6 +29,7 @@ class GetInboundWebhookSequencesResponse extends JsonSerializableType
 
     /**
      * @param array{
+     *   conditionPreviews?: ?array<GetInboundWebhookSequencesResponseConditionPreviewsItem>,
      *   success?: ?bool,
      *   webhook?: ?SequenceInboundWebhook,
      * } $values
@@ -29,6 +37,7 @@ class GetInboundWebhookSequencesResponse extends JsonSerializableType
     public function __construct(
         array $values = [],
     ) {
+        $this->conditionPreviews = $values['conditionPreviews'] ?? null;
         $this->success = $values['success'] ?? null;
         $this->webhook = $values['webhook'] ?? null;
     }

@@ -39,6 +39,12 @@ class SequenceDefinitionSettings extends JsonSerializableType
     public ?bool $frequencyCapEnabled;
 
     /**
+     * @var ?string $publicName Optional subscriber-facing display name shown on the unsubscribe and preferences page when `userCancellable` is enabled. `null` falls back to `name`.
+     */
+    #[JsonProperty('publicName')]
+    public ?string $publicName;
+
+    /**
      * @var ?string $replyProfileId Must be a Reply-To profile in this company.
      */
     #[JsonProperty('replyProfileId')]
@@ -81,6 +87,7 @@ class SequenceDefinitionSettings extends JsonSerializableType
      *   enrollmentFieldPath?: ?string,
      *   enrollmentMode?: ?value-of<SequenceDefinitionSettingsEnrollmentMode>,
      *   frequencyCapEnabled?: ?bool,
+     *   publicName?: ?string,
      *   replyProfileId?: ?string,
      *   senderProfileId?: ?string,
      *   sendingWindow?: ?array<string, mixed>,
@@ -97,6 +104,7 @@ class SequenceDefinitionSettings extends JsonSerializableType
         $this->enrollmentFieldPath = $values['enrollmentFieldPath'] ?? null;
         $this->enrollmentMode = $values['enrollmentMode'] ?? null;
         $this->frequencyCapEnabled = $values['frequencyCapEnabled'] ?? null;
+        $this->publicName = $values['publicName'] ?? null;
         $this->replyProfileId = $values['replyProfileId'] ?? null;
         $this->senderProfileId = $values['senderProfileId'] ?? null;
         $this->sendingWindow = $values['sendingWindow'] ?? null;

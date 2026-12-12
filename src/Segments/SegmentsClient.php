@@ -14,6 +14,7 @@ use JsonException;
 use Psr\Http\Client\ClientExceptionInterface;
 use Sequenzy\Segments\Types\DeleteSegmentsResponse;
 use Sequenzy\Segments\Types\GetCountSegmentsResponse;
+use Sequenzy\Segments\Requests\ListSegmentsRequest;
 use Sequenzy\Segments\Types\ListSegmentsResponse;
 use Sequenzy\Segments\Requests\UpdateSegmentsRequest;
 use Sequenzy\Segments\Types\UpdateSegmentsResponse;
@@ -225,13 +226,16 @@ class SegmentsClient
     }
 
     /**
-     * Lists saved segments with counts recalculated from their filters for the authenticated company. subscriberCount includes every status; activeSubscriberCount includes only active subscribers. Custom-attribute updates sync asynchronously and may take roughly 30–35 seconds or longer to appear, even after an import completes.
+     * Lists saved segments for the authenticated company. By default, subscriberCount and activeSubscriberCount are served from cached snapshots when available (marked approximate=true with countedAt) or returned as null with countUnavailable=true so listing never blocks on expensive segment scans. Pass includeCounts=true to compute live counts on a bounded concurrency and per-segment time budget; slow or failing segments degrade to null with countUnavailable=true instead of failing the request. Use GET /segments/{segmentId}/count for an exact single-segment count.
      *
      * Example:
      * ```php
-     * $client->segments->list();
+     * $client->segments->list(
+     *     new ListSegmentsRequest([]),
+     * );
      * ```
      *
+     * @param ListSegmentsRequest $request
      * @param ?array{
      *   baseUrl?: string,
      *   maxRetries?: int,
@@ -244,15 +248,20 @@ class SegmentsClient
      * @throws SequenzyException
      * @throws SequenzyApiException
      */
-    public function list(?array $options = null): ?ListSegmentsResponse
+    public function list(ListSegmentsRequest $request = new ListSegmentsRequest(), ?array $options = null): ?ListSegmentsResponse
     {
         $options = array_merge($this->options, $options ?? []);
+        $query = [];
+        if ($request->includeCounts != null) {
+            $query['includeCounts'] = $request->includeCounts;
+        }
         try {
             $response = $this->client->sendRequest(
                 new JsonApiRequest(
                     baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
                     path: "segments",
                     method: HttpMethod::GET,
+                    query: $query,
                 ),
                 $options,
             );

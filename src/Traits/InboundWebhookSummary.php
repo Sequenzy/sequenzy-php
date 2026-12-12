@@ -5,6 +5,7 @@ namespace Sequenzy\Traits;
 use Sequenzy\Types\InboundWebhookAttachedSequence;
 use DateTime;
 use Sequenzy\Types\SequenceInboundWebhookFieldMapping;
+use Sequenzy\Types\InboundWebhookSummaryOptInMode;
 use Sequenzy\Types\InboundWebhookSummaryStatus;
 use Sequenzy\Core\Json\JsonProperty;
 use Sequenzy\Core\Types\Date;
@@ -22,6 +23,7 @@ use Sequenzy\Core\Types\ArrayType;
  * @property ?DateTime $lastReceivedAt
  * @property ?array<string, mixed> $mappingCheck
  * @property string $name
+ * @property ?value-of<InboundWebhookSummaryOptInMode> $optInMode
  * @property ?DateTime $sampleCapturedAt
  * @property string $secretPrefix
  * @property value-of<InboundWebhookSummaryStatus> $status
@@ -94,6 +96,12 @@ trait InboundWebhookSummary
      */
     #[JsonProperty('name')]
     public string $name;
+
+    /**
+     * @var ?value-of<InboundWebhookSummaryOptInMode> $optInMode Double opt-in behavior for brand-new contacts created by this webhook. Use `confirmed` to skip workspace double opt-in for brand-new contacts while leaving existing unsubscribed/bounced contacts suppressed.
+     */
+    #[JsonProperty('optInMode')]
+    public ?string $optInMode;
 
     /**
      * @var ?DateTime $sampleCapturedAt

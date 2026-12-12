@@ -39,7 +39,7 @@ class SequenceBranchConditionInput extends JsonSerializableType
     public ?string $eventName;
 
     /**
-     * @var ?string $fieldName Subscriber attribute name for field conditions.
+     * @var ?string $fieldName Subscriber attribute or entry event path for field conditions. For example, event.subscription[0].event reads the first subscription and event.subscription[].event matches any item. An absent value fails field_equals.
      */
     #[JsonProperty('fieldName')]
     public ?string $fieldName;

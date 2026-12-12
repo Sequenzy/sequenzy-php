@@ -161,6 +161,12 @@ class SequenceSummary extends JsonSerializableType
     public ?bool $processesExistingEnrollments;
 
     /**
+     * @var ?string $publicName Optional subscriber-facing display name shown on the unsubscribe and preferences page when `userCancellable` is enabled. `null` falls back to `name`.
+     */
+    #[JsonProperty('publicName')]
+    public ?string $publicName;
+
+    /**
      * @var ?SequenceRecurringEnrollment $recurringEnrollment Recurring schedule of a manual-trigger sequence, or null. Change it with PUT /sequences/{sequenceId}/recurring-enrollment.
      */
     #[JsonProperty('recurringEnrollment')]
@@ -259,6 +265,7 @@ class SequenceSummary extends JsonSerializableType
      *   pauseReason?: ?string,
      *   pauseSource?: ?string,
      *   processesExistingEnrollments?: ?bool,
+     *   publicName?: ?string,
      *   recurringEnrollment?: ?SequenceRecurringEnrollment,
      *   replyProfileId?: ?string,
      *   replyToEmail?: ?string,
@@ -301,6 +308,7 @@ class SequenceSummary extends JsonSerializableType
         $this->pauseReason = $values['pauseReason'] ?? null;
         $this->pauseSource = $values['pauseSource'] ?? null;
         $this->processesExistingEnrollments = $values['processesExistingEnrollments'] ?? null;
+        $this->publicName = $values['publicName'] ?? null;
         $this->recurringEnrollment = $values['recurringEnrollment'] ?? null;
         $this->replyProfileId = $values['replyProfileId'] ?? null;
         $this->replyToEmail = $values['replyToEmail'] ?? null;

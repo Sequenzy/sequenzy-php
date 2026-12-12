@@ -24473,7 +24473,7 @@ $client->segments->getCount(
 </dl>
 </details>
 
-<details><summary><code>$client-&gt;segments-&gt;list() -> ?ListSegmentsResponse</code></summary>
+<details><summary><code>$client-&gt;segments-&gt;list($request) -> ?ListSegmentsResponse</code></summary>
 <dl>
 <dd>
 
@@ -24485,7 +24485,7 @@ $client->segments->getCount(
 <dl>
 <dd>
 
-Lists saved segments with counts recalculated from their filters for the authenticated company. subscriberCount includes every status; activeSubscriberCount includes only active subscribers. Custom-attribute updates sync asynchronously and may take roughly 30–35 seconds or longer to appear, even after an import completes.
+Lists saved segments for the authenticated company. By default, subscriberCount and activeSubscriberCount are served from cached snapshots when available (marked approximate=true with countedAt) or returned as null with countUnavailable=true so listing never blocks on expensive segment scans. Pass includeCounts=true to compute live counts on a bounded concurrency and per-segment time budget; slow or failing segments degrade to null with countUnavailable=true instead of failing the request. Use GET /segments/{segmentId}/count for an exact single-segment count.
 </dd>
 </dl>
 </dd>
@@ -24500,8 +24500,25 @@ Lists saved segments with counts recalculated from their filters for the authent
 <dd>
 
 ```php
-$client->segments->list();
+$client->segments->list(
+    new ListSegmentsRequest([]),
+);
 ```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$includeCounts:** `?bool` — Set to true to compute live subscriberCount and activeSubscriberCount per segment within a bounded per-segment time budget. Defaults to false (cached counts or null).
+    
 </dd>
 </dl>
 </dd>
@@ -25395,6 +25412,14 @@ $client->sequences->configureInboundWebhook(
 <dl>
 <dd>
 
+**$optInMode:** `?string` — Double opt-in behavior for brand-new contacts created by this webhook (`default` follows workspace double opt-in; `confirmed` creates brand-new contacts as active immediately while keeping existing unsubscribed/bounced contacts suppressed).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **$samplePayload:** `?array` 
     
 </dd>
@@ -25694,6 +25719,14 @@ $client->sequences->create(
 <dd>
 
 **$propertyFilters:** `?array` — Event property filters for event_received and inbound_webhook triggers. The sequence only starts when the triggering event's properties match all filters. Use [] in the path to match items inside arrays.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$publicName:** `?string` — Optional subscriber-facing display name shown on the unsubscribe and preferences page when `userCancellable` is enabled. Falls back to `name` when omitted, null, or blank.
     
 </dd>
 </dl>
@@ -26533,7 +26566,7 @@ $client->sequences->discardEmailVariation(
 <dl>
 <dd>
 
-Creates an independent draft copy of the sequence graph, email templates, and sequence A/B tests.
+Creates an independent draft copy of the sequence graph, email templates, localizations, and sequence A/B tests. Pass targetCompanyId with a personal API key to duplicate into another workspace where you have edit access. Cross-workspace copies clear workspace-specific fields (sender/reply profiles, fromName, replyTo, replyToName, ccEmails, bccEmails, labelIds, list/segment stop conditions, migration metadata, sourceInboundWebhookId, discount planIds, list/segment/sequence/goal IDs and cached display names, and workspace-scoped email block filters or catalog product selections), convert list-scoped contact_added triggers to manual, and remap tag IDs by name when a matching tag exists in the target workspace.
 </dd>
 </dl>
 </dd>
@@ -26574,7 +26607,15 @@ $client->sequences->duplicate(
 <dl>
 <dd>
 
-**$name:** `?string` — Optional name for the copy.
+**$name:** `?string` — Optional name for the copy. Defaults to the original name plus " (Copy)" in the same workspace, or the original name when duplicating to another workspace.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$targetCompanyId:** `?string` — Optional target workspace/company ID to duplicate the sequence into as a draft. Requires a personal account API key with edit access to both workspaces.
     
 </dd>
 </dl>
@@ -30899,6 +30940,14 @@ $client->sequences->update(
 <dd>
 
 **$propertyFilters:** `?array` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$publicName:** `?string` — Optional subscriber-facing display name shown on the unsubscribe and preferences page when `userCancellable` is enabled. Falls back to `name` when omitted, null, or blank.
     
 </dd>
 </dl>
@@ -39498,6 +39547,14 @@ $client->webhooks->createInbound(
 <dl>
 <dd>
 
+**$optInMode:** `?string` — Double opt-in behavior for brand-new contacts (`default` follows workspace double opt-in; `confirmed` creates brand-new contacts as active immediately while keeping existing unsubscribed/bounced contacts suppressed).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **$samplePayload:** `?array` 
     
 </dd>
@@ -40440,6 +40497,14 @@ $client->webhooks->updateInbound(
 <dd>
 
 **$name:** `?string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$optInMode:** `?string` — Double opt-in behavior for brand-new contacts (`default` follows workspace double opt-in; `confirmed` creates brand-new contacts as active immediately while keeping existing unsubscribed/bounced contacts suppressed).
     
 </dd>
 </dl>

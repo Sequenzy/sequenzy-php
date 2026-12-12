@@ -77,6 +77,12 @@ class InboundWebhookSummary extends JsonSerializableType
     public string $name;
 
     /**
+     * @var ?value-of<InboundWebhookSummaryOptInMode> $optInMode Double opt-in behavior for brand-new contacts created by this webhook. Use `confirmed` to skip workspace double opt-in for brand-new contacts while leaving existing unsubscribed/bounced contacts suppressed.
+     */
+    #[JsonProperty('optInMode')]
+    public ?string $optInMode;
+
+    /**
      * @var ?DateTime $sampleCapturedAt
      */
     #[JsonProperty('sampleCapturedAt'), Date(Date::TYPE_DATETIME)]
@@ -116,6 +122,7 @@ class InboundWebhookSummary extends JsonSerializableType
      *   integrationSlug?: ?string,
      *   lastReceivedAt?: ?DateTime,
      *   mappingCheck?: ?array<string, mixed>,
+     *   optInMode?: ?value-of<InboundWebhookSummaryOptInMode>,
      *   sampleCapturedAt?: ?DateTime,
      * } $values
      */
@@ -133,6 +140,7 @@ class InboundWebhookSummary extends JsonSerializableType
         $this->lastReceivedAt = $values['lastReceivedAt'] ?? null;
         $this->mappingCheck = $values['mappingCheck'] ?? null;
         $this->name = $values['name'];
+        $this->optInMode = $values['optInMode'] ?? null;
         $this->sampleCapturedAt = $values['sampleCapturedAt'] ?? null;
         $this->secretPrefix = $values['secretPrefix'];
         $this->status = $values['status'];

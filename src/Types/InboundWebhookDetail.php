@@ -54,6 +54,7 @@ class InboundWebhookDetail extends JsonSerializableType
      *   integrationSlug?: ?string,
      *   lastReceivedAt?: ?DateTime,
      *   mappingCheck?: ?array<string, mixed>,
+     *   optInMode?: ?value-of<InboundWebhookSummaryOptInMode>,
      *   sampleCapturedAt?: ?DateTime,
      *   customIntegration?: ?array<string, mixed>,
      *   samplePayload?: ?array<string, mixed>,
@@ -73,6 +74,7 @@ class InboundWebhookDetail extends JsonSerializableType
         $this->lastReceivedAt = $values['lastReceivedAt'] ?? null;
         $this->mappingCheck = $values['mappingCheck'] ?? null;
         $this->name = $values['name'];
+        $this->optInMode = $values['optInMode'] ?? null;
         $this->sampleCapturedAt = $values['sampleCapturedAt'] ?? null;
         $this->secretPrefix = $values['secretPrefix'];
         $this->status = $values['status'];
