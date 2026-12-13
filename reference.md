@@ -1514,6 +1514,64 @@ $client->account->revokeApiKey(
 </dl>
 </details>
 
+<details><summary><code>$client-&gt;account-&gt;sendVerificationEmail($request) -> ?SendVerificationEmailAccountResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Emails a 30-minute single-use verification link to the authenticated account owner's own signup address (never accepts a recipient address). Use when an endpoint returns EMAIL_VERIFICATION_REQUIRED. Rate-limited (60s cooldown, max 3 per hour) and returns alreadyVerified=true without sending if the address is already verified.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->account->sendVerificationEmail(
+    [
+        'key' => "value",
+    ],
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$request:** `array` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>$client-&gt;account-&gt;updateApiKey($apiKeyId, $request) -> ?UpdateApiKeyResponse</code></summary>
 <dl>
 <dd>
@@ -25486,6 +25544,14 @@ $client->sequences->create(
 <dl>
 <dd>
 
+**$additionalTriggers:** `?array` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **$bccEmails:** `?array` — Addresses blind-copied on every sequence email.
     
 </dd>
@@ -25782,7 +25848,7 @@ $client->sequences->create(
 <dl>
 <dd>
 
-**$sendToNotSubscribed:** `?bool` — Whether marketing emails in this sequence also go to contacts whose status is `not_subscribed` (never opted in, never opted out). Omit it or pass `null` to use the default for the trigger: `true` when the sequence starts on the `ecommerce.checkout_started` event, `false` otherwise. Unsubscribed and bounced contacts never receive marketing email. With `activeSubscribersOnly: true`, not subscribed contacts do not enter the sequence at all.
+**$sendToNotSubscribed:** `?bool` — Whether marketing emails in this sequence also go to contacts whose status is `not_subscribed` (never opted in, never opted out). Omit it or pass `null` to use the default for the trigger: `true` when the only trigger is the `ecommerce.checkout_started` event, `false` otherwise. Unsubscribed and bounced contacts never receive marketing email. With `activeSubscribersOnly: true`, not subscribed contacts do not enter the sequence at all.
     
 </dd>
 </dl>
@@ -30667,6 +30733,14 @@ $client->sequences->update(
 <dl>
 <dd>
 
+**$additionalTriggers:** `?array` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **$audienceAutoEnroll:** `?SequenceAudienceAutoEnroll` — Keep enrolling later joiners of an audience until the last key date. Null clears it. Changing the trigger away from manual switches it off (endedReason "disabled").
     
 </dd>
@@ -31003,7 +31077,7 @@ $client->sequences->update(
 <dl>
 <dd>
 
-**$sendToNotSubscribed:** `?bool` — Whether marketing emails in this sequence also go to contacts whose status is `not_subscribed` (never opted in, never opted out). Omit it to keep the current choice. Pass `null` to go back to the default for the trigger: `true` when the sequence starts on the `ecommerce.checkout_started` event, `false` otherwise. Unsubscribed and bounced contacts never receive marketing email. With `activeSubscribersOnly: true`, not subscribed contacts do not enter the sequence at all.
+**$sendToNotSubscribed:** `?bool` — Whether marketing emails in this sequence also go to contacts whose status is `not_subscribed` (never opted in, never opted out). Omit it to keep the current choice. Pass `null` to go back to the default for the trigger: `true` when the only trigger is the `ecommerce.checkout_started` event, `false` otherwise. Unsubscribed and bounced contacts never receive marketing email. With `activeSubscribersOnly: true`, not subscribed contacts do not enter the sequence at all.
     
 </dd>
 </dl>

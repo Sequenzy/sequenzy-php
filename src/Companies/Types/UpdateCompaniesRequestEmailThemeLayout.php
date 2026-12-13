@@ -6,7 +6,7 @@ use Sequenzy\Core\Json\JsonSerializableType;
 use Sequenzy\Core\Json\JsonProperty;
 
 /**
- * Layout settings. Every field is a number except contentAlign and contentWidthMode.
+ * Layout settings. Every field is a number except contentAlign, contentWidthMode and blockSpacingMode.
  */
 class UpdateCompaniesRequestEmailThemeLayout extends JsonSerializableType
 {
@@ -21,6 +21,12 @@ class UpdateCompaniesRequestEmailThemeLayout extends JsonSerializableType
      */
     #[JsonProperty('blockSpacing')]
     public ?float $blockSpacing;
+
+    /**
+     * @var ?value-of<UpdateCompaniesRequestEmailThemeLayoutBlockSpacingMode> $blockSpacingMode Preserve this value when copying a theme. Manual keeps your chosen gap in pixels. Auto spaces new body paragraphs one line apart.
+     */
+    #[JsonProperty('blockSpacingMode')]
+    public ?string $blockSpacingMode;
 
     /**
      * @var ?float $borderedBlockPadding
@@ -86,6 +92,7 @@ class UpdateCompaniesRequestEmailThemeLayout extends JsonSerializableType
      * @param array{
      *   baseRadius?: ?float,
      *   blockSpacing?: ?float,
+     *   blockSpacingMode?: ?value-of<UpdateCompaniesRequestEmailThemeLayoutBlockSpacingMode>,
      *   borderedBlockPadding?: ?float,
      *   buttonPaddingX?: ?float,
      *   buttonPaddingY?: ?float,
@@ -103,6 +110,7 @@ class UpdateCompaniesRequestEmailThemeLayout extends JsonSerializableType
     ) {
         $this->baseRadius = $values['baseRadius'] ?? null;
         $this->blockSpacing = $values['blockSpacing'] ?? null;
+        $this->blockSpacingMode = $values['blockSpacingMode'] ?? null;
         $this->borderedBlockPadding = $values['borderedBlockPadding'] ?? null;
         $this->buttonPaddingX = $values['buttonPaddingX'] ?? null;
         $this->buttonPaddingY = $values['buttonPaddingY'] ?? null;

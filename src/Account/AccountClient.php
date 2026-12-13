@@ -22,6 +22,8 @@ use Sequenzy\Account\Types\ListApiKeysResponse;
 use Sequenzy\Account\Requests\RequestApiKeyHandoffRequest;
 use Sequenzy\Account\Types\RequestApiKeyHandoffResponse;
 use Sequenzy\Account\Types\RevokeApiKeyResponse;
+use Sequenzy\Account\Types\SendVerificationEmailAccountResponse;
+use Sequenzy\Core\Json\JsonSerializer;
 use Sequenzy\Account\Requests\UpdateApiKeyRequest;
 use Sequenzy\Account\Types\UpdateApiKeyResponse;
 
@@ -479,6 +481,64 @@ class AccountClient
                     return null;
                 }
                 return RevokeApiKeyResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Emails a 30-minute single-use verification link to the authenticated account owner's own signup address (never accepts a recipient address). Use when an endpoint returns EMAIL_VERIFICATION_REQUIRED. Rate-limited (60s cooldown, max 3 per hour) and returns alreadyVerified=true without sending if the address is already verified.
+     *
+     * Example:
+     * ```php
+     * $client->account->sendVerificationEmail(
+     *     [
+     *         'key' => "value",
+     *     ],
+     * );
+     * ```
+     *
+     * @param array<string, mixed> $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?SendVerificationEmailAccountResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function sendVerificationEmail(array $request, ?array $options = null): ?SendVerificationEmailAccountResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "account/send-verification-email",
+                    method: HttpMethod::POST,
+                    body: JsonSerializer::serializeArray($request, ['string' => 'mixed']),
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return SendVerificationEmailAccountResponse::fromJson($json);
             }
         } catch (JsonException $e) {
             throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);

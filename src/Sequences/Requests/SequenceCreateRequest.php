@@ -4,7 +4,17 @@ namespace Sequenzy\Sequences\Requests;
 
 use Sequenzy\Core\Json\JsonSerializableType;
 use Sequenzy\Core\Json\JsonProperty;
+use Sequenzy\Types\SequenceAdditionalTriggersItemPropertyFilters;
+use Sequenzy\Types\SequenceAdditionalTriggersItemTagNameTagName;
+use Sequenzy\Types\SequenceAdditionalTriggersItemTagNameTagNames;
+use Sequenzy\Types\SequenceAdditionalTriggersItemListId;
+use Sequenzy\Types\SequenceAdditionalTriggersItemFieldFromValue;
+use Sequenzy\Types\SequenceAdditionalTriggersItemStopOnSegmentExit;
+use Sequenzy\Types\SequenceAdditionalTriggersItemFive;
+use Sequenzy\Types\SequenceAdditionalTriggersItemInactiveDays;
+use Sequenzy\Types\SequenceAdditionalTriggersItemEventName;
 use Sequenzy\Core\Types\ArrayType;
+use Sequenzy\Core\Types\Union;
 use Sequenzy\Sequences\Types\SequenceCreateRequestEmailStyle;
 use Sequenzy\Types\SequenceEnrollmentMode;
 use Sequenzy\Sequences\Types\SequenceCreateRequestFieldOperator;
@@ -24,6 +34,22 @@ class SequenceCreateRequest extends JsonSerializableType
      */
     #[JsonProperty('activeSubscribersOnly')]
     public ?bool $activeSubscribersOnly;
+
+    /**
+     * @var ?array<(
+     *    SequenceAdditionalTriggersItemPropertyFilters
+     *   |SequenceAdditionalTriggersItemTagNameTagName
+     *   |SequenceAdditionalTriggersItemTagNameTagNames
+     *   |SequenceAdditionalTriggersItemListId
+     *   |SequenceAdditionalTriggersItemFieldFromValue
+     *   |SequenceAdditionalTriggersItemStopOnSegmentExit
+     *   |SequenceAdditionalTriggersItemFive
+     *   |SequenceAdditionalTriggersItemInactiveDays
+     *   |SequenceAdditionalTriggersItemEventName
+     * )> $additionalTriggers
+     */
+    #[JsonProperty('additionalTriggers'), ArrayType([new Union(SequenceAdditionalTriggersItemPropertyFilters::class, SequenceAdditionalTriggersItemTagNameTagName::class, SequenceAdditionalTriggersItemTagNameTagNames::class, SequenceAdditionalTriggersItemListId::class, SequenceAdditionalTriggersItemFieldFromValue::class, SequenceAdditionalTriggersItemStopOnSegmentExit::class, SequenceAdditionalTriggersItemFive::class, SequenceAdditionalTriggersItemInactiveDays::class, SequenceAdditionalTriggersItemEventName::class)])]
+    public ?array $additionalTriggers;
 
     /**
      * @var ?array<string> $bccEmails Addresses blind-copied on every sequence email.
@@ -248,7 +274,7 @@ class SequenceCreateRequest extends JsonSerializableType
     public ?SequenceSendingWindow $sendingWindow;
 
     /**
-     * @var ?bool $sendToNotSubscribed Whether marketing emails in this sequence also go to contacts whose status is `not_subscribed` (never opted in, never opted out). Omit it or pass `null` to use the default for the trigger: `true` when the sequence starts on the `ecommerce.checkout_started` event, `false` otherwise. Unsubscribed and bounced contacts never receive marketing email. With `activeSubscribersOnly: true`, not subscribed contacts do not enter the sequence at all.
+     * @var ?bool $sendToNotSubscribed Whether marketing emails in this sequence also go to contacts whose status is `not_subscribed` (never opted in, never opted out). Omit it or pass `null` to use the default for the trigger: `true` when the only trigger is the `ecommerce.checkout_started` event, `false` otherwise. Unsubscribed and bounced contacts never receive marketing email. With `activeSubscribersOnly: true`, not subscribed contacts do not enter the sequence at all.
      */
     #[JsonProperty('sendToNotSubscribed')]
     public ?bool $sendToNotSubscribed;
@@ -305,6 +331,17 @@ class SequenceCreateRequest extends JsonSerializableType
      * @param array{
      *   name: string,
      *   activeSubscribersOnly?: ?bool,
+     *   additionalTriggers?: ?array<(
+     *    SequenceAdditionalTriggersItemPropertyFilters
+     *   |SequenceAdditionalTriggersItemTagNameTagName
+     *   |SequenceAdditionalTriggersItemTagNameTagNames
+     *   |SequenceAdditionalTriggersItemListId
+     *   |SequenceAdditionalTriggersItemFieldFromValue
+     *   |SequenceAdditionalTriggersItemStopOnSegmentExit
+     *   |SequenceAdditionalTriggersItemFive
+     *   |SequenceAdditionalTriggersItemInactiveDays
+     *   |SequenceAdditionalTriggersItemEventName
+     * )>,
      *   bccEmails?: ?array<string>,
      *   customIntegration?: ?array<string, mixed>,
      *   description?: ?string,
@@ -356,6 +393,7 @@ class SequenceCreateRequest extends JsonSerializableType
         array $values,
     ) {
         $this->activeSubscribersOnly = $values['activeSubscribersOnly'] ?? null;
+        $this->additionalTriggers = $values['additionalTriggers'] ?? null;
         $this->bccEmails = $values['bccEmails'] ?? null;
         $this->customIntegration = $values['customIntegration'] ?? null;
         $this->description = $values['description'] ?? null;

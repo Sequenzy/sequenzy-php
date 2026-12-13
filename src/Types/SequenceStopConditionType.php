@@ -10,6 +10,7 @@ enum SequenceStopConditionType: string
     case AddedToList = "added_to_list";
     case RemovedFromList = "removed_from_list";
     case EnteredSegment = "entered_segment";
+    case GoalMet = "goal_met";
     case FieldChanged = "field_changed";
     case EventReceived = "event_received";
 }

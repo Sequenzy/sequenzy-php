@@ -4,6 +4,7 @@ namespace Sequenzy\Traits;
 
 use DateTime;
 use Sequenzy\Types\EmailPreset;
+use Sequenzy\Types\CampaignRejectionCategory;
 use Sequenzy\Types\CampaignStatus;
 use Sequenzy\Types\CampaignChannel;
 use Sequenzy\Core\Json\JsonProperty;
@@ -22,6 +23,8 @@ use Sequenzy\Core\Types\ArrayType;
  * @property ?int $maxRecipients
  * @property ?string $name
  * @property ?bool $publicArchive
+ * @property ?DateTime $rejectedAt
+ * @property ?value-of<CampaignRejectionCategory> $rejectionCategory
  * @property ?string $rejectionComment
  * @property ?DateTime $scheduledAt
  * @property ?string $scheduledTimezone
@@ -102,6 +105,18 @@ trait CampaignSummary
      */
     #[JsonProperty('publicArchive')]
     public ?bool $publicArchive;
+
+    /**
+     * @var ?DateTime $rejectedAt Time of the rejection, or null if no rejection time was recorded or the campaign is not rejected.
+     */
+    #[JsonProperty('rejectedAt'), Date(Date::TYPE_DATETIME)]
+    public ?DateTime $rejectedAt;
+
+    /**
+     * @var ?value-of<CampaignRejectionCategory> $rejectionCategory
+     */
+    #[JsonProperty('rejectionCategory')]
+    public ?string $rejectionCategory;
 
     /**
      * @var ?string $rejectionComment Reviewer feedback when the campaign status is rejected. Stays null while a campaign is still in waiting_approval.

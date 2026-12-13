@@ -10,6 +10,7 @@ use Sequenzy\Types\EmailBlock;
 use DateTime;
 use Sequenzy\Core\Types\Date;
 use Sequenzy\Types\EmailPreset;
+use Sequenzy\Types\CampaignRejectionCategory;
 use Sequenzy\Types\CampaignStatus;
 use Sequenzy\Types\CampaignChannel;
 
@@ -154,6 +155,18 @@ class DuplicateCampaignsResponseCampaign extends JsonSerializableType
     public ?bool $publicArchive;
 
     /**
+     * @var ?DateTime $rejectedAt Time of the rejection, or null if no rejection time was recorded or the campaign is not rejected.
+     */
+    #[JsonProperty('rejectedAt'), Date(Date::TYPE_DATETIME)]
+    public ?DateTime $rejectedAt;
+
+    /**
+     * @var ?value-of<CampaignRejectionCategory> $rejectionCategory
+     */
+    #[JsonProperty('rejectionCategory')]
+    public ?string $rejectionCategory;
+
+    /**
      * @var ?string $rejectionComment Reviewer feedback when the campaign status is rejected. Stays null while a campaign is still in waiting_approval.
      */
     #[JsonProperty('rejectionComment')]
@@ -286,6 +299,8 @@ class DuplicateCampaignsResponseCampaign extends JsonSerializableType
      *   preheader?: ?string,
      *   preheaderText?: ?string,
      *   publicArchive?: ?bool,
+     *   rejectedAt?: ?DateTime,
+     *   rejectionCategory?: ?value-of<CampaignRejectionCategory>,
      *   rejectionComment?: ?string,
      *   replyProfileId?: ?string,
      *   replyToEmail?: ?string,
@@ -332,6 +347,8 @@ class DuplicateCampaignsResponseCampaign extends JsonSerializableType
         $this->preheader = $values['preheader'] ?? null;
         $this->preheaderText = $values['preheaderText'] ?? null;
         $this->publicArchive = $values['publicArchive'] ?? null;
+        $this->rejectedAt = $values['rejectedAt'] ?? null;
+        $this->rejectionCategory = $values['rejectionCategory'] ?? null;
         $this->rejectionComment = $values['rejectionComment'] ?? null;
         $this->replyProfileId = $values['replyProfileId'] ?? null;
         $this->replyToEmail = $values['replyToEmail'] ?? null;

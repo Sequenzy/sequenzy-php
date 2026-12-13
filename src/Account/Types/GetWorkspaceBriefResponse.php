@@ -4,15 +4,14 @@ namespace Sequenzy\Account\Types;
 
 use Sequenzy\Core\Json\JsonSerializableType;
 use Sequenzy\Core\Json\JsonProperty;
-use Sequenzy\Core\Types\ArrayType;
 
 class GetWorkspaceBriefResponse extends JsonSerializableType
 {
     /**
-     * @var array<string, mixed> $brief
+     * @var GetWorkspaceBriefResponseBrief $brief
      */
-    #[JsonProperty('brief'), ArrayType(['string' => 'mixed'])]
-    public array $brief;
+    #[JsonProperty('brief')]
+    public GetWorkspaceBriefResponseBrief $brief;
 
     /**
      * @var bool $success
@@ -22,7 +21,7 @@ class GetWorkspaceBriefResponse extends JsonSerializableType
 
     /**
      * @param array{
-     *   brief: array<string, mixed>,
+     *   brief: GetWorkspaceBriefResponseBrief,
      *   success: bool,
      * } $values
      */

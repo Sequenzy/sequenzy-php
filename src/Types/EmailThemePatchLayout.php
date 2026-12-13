@@ -20,6 +20,12 @@ class EmailThemePatchLayout extends JsonSerializableType
     public ?float $blockSpacing;
 
     /**
+     * @var ?value-of<EmailThemePatchLayoutBlockSpacingMode> $blockSpacingMode Preserve this value when copying a theme. Manual keeps your chosen gap in pixels. Auto spaces new body paragraphs one line apart.
+     */
+    #[JsonProperty('blockSpacingMode')]
+    public ?string $blockSpacingMode;
+
+    /**
      * @var ?float $borderedBlockPadding
      */
     #[JsonProperty('borderedBlockPadding')]
@@ -83,6 +89,7 @@ class EmailThemePatchLayout extends JsonSerializableType
      * @param array{
      *   baseRadius?: ?float,
      *   blockSpacing?: ?float,
+     *   blockSpacingMode?: ?value-of<EmailThemePatchLayoutBlockSpacingMode>,
      *   borderedBlockPadding?: ?float,
      *   buttonPaddingX?: ?float,
      *   buttonPaddingY?: ?float,
@@ -100,6 +107,7 @@ class EmailThemePatchLayout extends JsonSerializableType
     ) {
         $this->baseRadius = $values['baseRadius'] ?? null;
         $this->blockSpacing = $values['blockSpacing'] ?? null;
+        $this->blockSpacingMode = $values['blockSpacingMode'] ?? null;
         $this->borderedBlockPadding = $values['borderedBlockPadding'] ?? null;
         $this->buttonPaddingX = $values['buttonPaddingX'] ?? null;
         $this->buttonPaddingY = $values['buttonPaddingY'] ?? null;

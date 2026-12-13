@@ -77,6 +77,18 @@ class CampaignSummary extends JsonSerializableType
     public ?bool $publicArchive;
 
     /**
+     * @var ?DateTime $rejectedAt Time of the rejection, or null if no rejection time was recorded or the campaign is not rejected.
+     */
+    #[JsonProperty('rejectedAt'), Date(Date::TYPE_DATETIME)]
+    public ?DateTime $rejectedAt;
+
+    /**
+     * @var ?value-of<CampaignRejectionCategory> $rejectionCategory
+     */
+    #[JsonProperty('rejectionCategory')]
+    public ?string $rejectionCategory;
+
+    /**
      * @var ?string $rejectionComment Reviewer feedback when the campaign status is rejected. Stays null while a campaign is still in waiting_approval.
      */
     #[JsonProperty('rejectionComment')]
@@ -161,6 +173,8 @@ class CampaignSummary extends JsonSerializableType
      *   maxRecipients?: ?int,
      *   name?: ?string,
      *   publicArchive?: ?bool,
+     *   rejectedAt?: ?DateTime,
+     *   rejectionCategory?: ?value-of<CampaignRejectionCategory>,
      *   rejectionComment?: ?string,
      *   scheduledAt?: ?DateTime,
      *   scheduledTimezone?: ?string,
@@ -189,6 +203,8 @@ class CampaignSummary extends JsonSerializableType
         $this->maxRecipients = $values['maxRecipients'] ?? null;
         $this->name = $values['name'] ?? null;
         $this->publicArchive = $values['publicArchive'] ?? null;
+        $this->rejectedAt = $values['rejectedAt'] ?? null;
+        $this->rejectionCategory = $values['rejectionCategory'] ?? null;
         $this->rejectionComment = $values['rejectionComment'] ?? null;
         $this->scheduledAt = $values['scheduledAt'] ?? null;
         $this->scheduledTimezone = $values['scheduledTimezone'] ?? null;

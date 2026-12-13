@@ -133,6 +133,8 @@ class CampaignDetail extends JsonSerializableType
      *   maxRecipients?: ?int,
      *   name?: ?string,
      *   publicArchive?: ?bool,
+     *   rejectedAt?: ?DateTime,
+     *   rejectionCategory?: ?value-of<CampaignRejectionCategory>,
      *   rejectionComment?: ?string,
      *   scheduledAt?: ?DateTime,
      *   scheduledTimezone?: ?string,
@@ -179,6 +181,8 @@ class CampaignDetail extends JsonSerializableType
         $this->maxRecipients = $values['maxRecipients'] ?? null;
         $this->name = $values['name'] ?? null;
         $this->publicArchive = $values['publicArchive'] ?? null;
+        $this->rejectedAt = $values['rejectedAt'] ?? null;
+        $this->rejectionCategory = $values['rejectionCategory'] ?? null;
         $this->rejectionComment = $values['rejectionComment'] ?? null;
         $this->scheduledAt = $values['scheduledAt'] ?? null;
         $this->scheduledTimezone = $values['scheduledTimezone'] ?? null;

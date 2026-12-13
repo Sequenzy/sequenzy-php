@@ -4,8 +4,18 @@ namespace Sequenzy\Sequences\Requests;
 
 use Sequenzy\Core\Json\JsonSerializableType;
 use Sequenzy\Core\Json\JsonProperty;
-use Sequenzy\Types\SequenceAudienceAutoEnroll;
+use Sequenzy\Types\SequenceAdditionalTriggersItemPropertyFilters;
+use Sequenzy\Types\SequenceAdditionalTriggersItemTagNameTagName;
+use Sequenzy\Types\SequenceAdditionalTriggersItemTagNameTagNames;
+use Sequenzy\Types\SequenceAdditionalTriggersItemListId;
+use Sequenzy\Types\SequenceAdditionalTriggersItemFieldFromValue;
+use Sequenzy\Types\SequenceAdditionalTriggersItemStopOnSegmentExit;
+use Sequenzy\Types\SequenceAdditionalTriggersItemFive;
+use Sequenzy\Types\SequenceAdditionalTriggersItemInactiveDays;
+use Sequenzy\Types\SequenceAdditionalTriggersItemEventName;
 use Sequenzy\Core\Types\ArrayType;
+use Sequenzy\Core\Types\Union;
+use Sequenzy\Types\SequenceAudienceAutoEnroll;
 use Sequenzy\Types\SequenceBranchInput;
 use Sequenzy\Types\SequenceEmailUpdateInput;
 use Sequenzy\Types\SequenceEnrollmentMode;
@@ -30,6 +40,22 @@ class SequenceUpdateRequest extends JsonSerializableType
      */
     #[JsonProperty('activeSubscribersOnly')]
     public ?bool $activeSubscribersOnly;
+
+    /**
+     * @var ?array<(
+     *    SequenceAdditionalTriggersItemPropertyFilters
+     *   |SequenceAdditionalTriggersItemTagNameTagName
+     *   |SequenceAdditionalTriggersItemTagNameTagNames
+     *   |SequenceAdditionalTriggersItemListId
+     *   |SequenceAdditionalTriggersItemFieldFromValue
+     *   |SequenceAdditionalTriggersItemStopOnSegmentExit
+     *   |SequenceAdditionalTriggersItemFive
+     *   |SequenceAdditionalTriggersItemInactiveDays
+     *   |SequenceAdditionalTriggersItemEventName
+     * )> $additionalTriggers
+     */
+    #[JsonProperty('additionalTriggers'), ArrayType([new Union(SequenceAdditionalTriggersItemPropertyFilters::class, SequenceAdditionalTriggersItemTagNameTagName::class, SequenceAdditionalTriggersItemTagNameTagNames::class, SequenceAdditionalTriggersItemListId::class, SequenceAdditionalTriggersItemFieldFromValue::class, SequenceAdditionalTriggersItemStopOnSegmentExit::class, SequenceAdditionalTriggersItemFive::class, SequenceAdditionalTriggersItemInactiveDays::class, SequenceAdditionalTriggersItemEventName::class)])]
+    public ?array $additionalTriggers;
 
     /**
      * @var ?SequenceAudienceAutoEnroll $audienceAutoEnroll Keep enrolling later joiners of an audience until the last key date. Null clears it. Changing the trigger away from manual switches it off (endedReason "disabled").
@@ -284,7 +310,7 @@ class SequenceUpdateRequest extends JsonSerializableType
     public ?SequenceSendingWindow $sendingWindow;
 
     /**
-     * @var ?bool $sendToNotSubscribed Whether marketing emails in this sequence also go to contacts whose status is `not_subscribed` (never opted in, never opted out). Omit it to keep the current choice. Pass `null` to go back to the default for the trigger: `true` when the sequence starts on the `ecommerce.checkout_started` event, `false` otherwise. Unsubscribed and bounced contacts never receive marketing email. With `activeSubscribersOnly: true`, not subscribed contacts do not enter the sequence at all.
+     * @var ?bool $sendToNotSubscribed Whether marketing emails in this sequence also go to contacts whose status is `not_subscribed` (never opted in, never opted out). Omit it to keep the current choice. Pass `null` to go back to the default for the trigger: `true` when the only trigger is the `ecommerce.checkout_started` event, `false` otherwise. Unsubscribed and bounced contacts never receive marketing email. With `activeSubscribersOnly: true`, not subscribed contacts do not enter the sequence at all.
      */
     #[JsonProperty('sendToNotSubscribed')]
     public ?bool $sendToNotSubscribed;
@@ -352,6 +378,17 @@ class SequenceUpdateRequest extends JsonSerializableType
     /**
      * @param array{
      *   activeSubscribersOnly?: ?bool,
+     *   additionalTriggers?: ?array<(
+     *    SequenceAdditionalTriggersItemPropertyFilters
+     *   |SequenceAdditionalTriggersItemTagNameTagName
+     *   |SequenceAdditionalTriggersItemTagNameTagNames
+     *   |SequenceAdditionalTriggersItemListId
+     *   |SequenceAdditionalTriggersItemFieldFromValue
+     *   |SequenceAdditionalTriggersItemStopOnSegmentExit
+     *   |SequenceAdditionalTriggersItemFive
+     *   |SequenceAdditionalTriggersItemInactiveDays
+     *   |SequenceAdditionalTriggersItemEventName
+     * )>,
      *   audienceAutoEnroll?: ?SequenceAudienceAutoEnroll,
      *   bccEmails?: ?array<string>,
      *   branch?: ?SequenceBranchInput,
@@ -411,6 +448,7 @@ class SequenceUpdateRequest extends JsonSerializableType
         array $values = [],
     ) {
         $this->activeSubscribersOnly = $values['activeSubscribersOnly'] ?? null;
+        $this->additionalTriggers = $values['additionalTriggers'] ?? null;
         $this->audienceAutoEnroll = $values['audienceAutoEnroll'] ?? null;
         $this->bccEmails = $values['bccEmails'] ?? null;
         $this->branch = $values['branch'] ?? null;

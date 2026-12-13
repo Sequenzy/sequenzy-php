@@ -8,6 +8,12 @@ use Sequenzy\Core\Json\JsonProperty;
 class EmailAiStyleCanvasThemeLayout extends JsonSerializableType
 {
     /**
+     * @var ?value-of<EmailAiStyleCanvasThemeLayoutBlockSpacingMode> $blockSpacingMode Preserve this value when copying a theme. Manual keeps your chosen gap in pixels. Auto spaces new body paragraphs one line apart.
+     */
+    #[JsonProperty('blockSpacingMode')]
+    public ?string $blockSpacingMode;
+
+    /**
      * @var ?value-of<EmailAiStyleCanvasThemeLayoutContentAlign> $contentAlign
      */
     #[JsonProperty('contentAlign')]
@@ -21,6 +27,7 @@ class EmailAiStyleCanvasThemeLayout extends JsonSerializableType
 
     /**
      * @param array{
+     *   blockSpacingMode?: ?value-of<EmailAiStyleCanvasThemeLayoutBlockSpacingMode>,
      *   contentAlign?: ?value-of<EmailAiStyleCanvasThemeLayoutContentAlign>,
      *   contentWidthMode?: ?value-of<EmailAiStyleCanvasThemeLayoutContentWidthMode>,
      * } $values
@@ -28,6 +35,7 @@ class EmailAiStyleCanvasThemeLayout extends JsonSerializableType
     public function __construct(
         array $values = [],
     ) {
+        $this->blockSpacingMode = $values['blockSpacingMode'] ?? null;
         $this->contentAlign = $values['contentAlign'] ?? null;
         $this->contentWidthMode = $values['contentWidthMode'] ?? null;
     }
