@@ -8,6 +8,12 @@ use Sequenzy\Core\Json\JsonProperty;
 class GetPushSettingsResponse extends JsonSerializableType
 {
     /**
+     * @var ?string $companyId Workspace ID these push settings belong to.
+     */
+    #[JsonProperty('companyId')]
+    public ?string $companyId;
+
+    /**
      * @var ?string $message
      */
     #[JsonProperty('message')]
@@ -27,6 +33,7 @@ class GetPushSettingsResponse extends JsonSerializableType
 
     /**
      * @param array{
+     *   companyId?: ?string,
      *   message?: ?string,
      *   push?: ?GetPushSettingsResponsePush,
      *   success?: ?bool,
@@ -35,6 +42,7 @@ class GetPushSettingsResponse extends JsonSerializableType
     public function __construct(
         array $values = [],
     ) {
+        $this->companyId = $values['companyId'] ?? null;
         $this->message = $values['message'] ?? null;
         $this->push = $values['push'] ?? null;
         $this->success = $values['success'] ?? null;
