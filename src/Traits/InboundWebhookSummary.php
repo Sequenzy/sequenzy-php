@@ -98,7 +98,7 @@ trait InboundWebhookSummary
     public string $name;
 
     /**
-     * @var ?value-of<InboundWebhookSummaryOptInMode> $optInMode Double opt-in behavior for brand-new contacts created by this webhook. Use `confirmed` to skip workspace double opt-in for brand-new contacts while leaving existing unsubscribed/bounced contacts suppressed.
+     * @var ?value-of<InboundWebhookSummaryOptInMode> $optInMode Opt-in behavior for brand-new contacts created by this webhook. `default` follows workspace double opt-in, `confirmed` skips workspace double opt-in, and `not_subscribed` records new contacts without subscribing them or sending confirmation emails. Existing contacts keep their status.
      */
     #[JsonProperty('optInMode')]
     public ?string $optInMode;

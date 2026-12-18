@@ -7,6 +7,8 @@ enum SequenceBranchPathStepInputType: string
     case Email = "email";
     case Sms = "sms";
     case Push = "push";
+    case SendNotification = "send_notification";
+    case Notify = "notify";
     case Delay = "delay";
     case CreateDiscount = "create_discount";
     case Discount = "discount";

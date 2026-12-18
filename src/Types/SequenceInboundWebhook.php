@@ -71,7 +71,7 @@ class SequenceInboundWebhook extends JsonSerializableType
     public ?string $name;
 
     /**
-     * @var ?value-of<SequenceInboundWebhookOptInMode> $optInMode Double opt-in behavior for brand-new contacts created by this webhook. Use `confirmed` to create new contacts as active immediately even when workspace double opt-in is enabled. Existing unsubscribed or bounced contacts stay suppressed.
+     * @var ?value-of<SequenceInboundWebhookOptInMode> $optInMode Opt-in behavior for brand-new contacts created by this webhook. `default` follows workspace double opt-in, `confirmed` subscribes new contacts immediately without double opt-in, and `not_subscribed` creates new contacts as not_subscribed without sending confirmation emails or joining default lists. Existing contacts keep their status.
      */
     #[JsonProperty('optInMode')]
     public ?string $optInMode;

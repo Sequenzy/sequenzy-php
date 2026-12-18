@@ -114,6 +114,12 @@ class SequenceBranchPathStepInput extends JsonSerializableType
     public ?string $nodeType;
 
     /**
+     * @var ?bool $notifyAdmins Notification steps only. Notify workspace owner and admins (defaults to true).
+     */
+    #[JsonProperty('notifyAdmins')]
+    public ?bool $notifyAdmins;
+
+    /**
      * @var ?array<value-of<SequenceBranchPathStepInputPlatformsItem>> $platforms Push steps only. Limit delivery to these platforms; omit for all.
      */
     #[JsonProperty('platforms'), ArrayType(['string'])]
@@ -124,6 +130,12 @@ class SequenceBranchPathStepInput extends JsonSerializableType
      */
     #[JsonProperty('previewText')]
     public ?string $previewText;
+
+    /**
+     * @var ?array<string> $recipients Notification steps only. Up to 10 explicit workspace member or same-domain teammate email addresses.
+     */
+    #[JsonProperty('recipients'), ArrayType(['string'])]
+    public ?array $recipients;
 
     /**
      * @var ?string $replyProfileId Email steps only. Reply profile for the new step. Omit to inherit from the preceding email step. Mutually exclusive with replyTo.
@@ -150,7 +162,7 @@ class SequenceBranchPathStepInput extends JsonSerializableType
     public ?string $senderProfileId;
 
     /**
-     * @var ?string $subject Email subject. Required for email steps.
+     * @var ?string $subject Email or notification subject. Required for email and send_notification steps.
      */
     #[JsonProperty('subject')]
     public ?string $subject;
@@ -168,7 +180,7 @@ class SequenceBranchPathStepInput extends JsonSerializableType
     public ?string $title;
 
     /**
-     * @var ?value-of<SequenceBranchPathStepInputType> $type Step type. Omit for email steps, use sms for a native SMS step, push for a push notification step, delay for a standalone wait, or wait_until to hold contacts until they match conditions.
+     * @var ?value-of<SequenceBranchPathStepInputType> $type Step type. Omit for email steps, use sms for a native SMS step, push for a push notification step, send_notification to email workspace admins or same-domain teammates, delay for a standalone wait, or wait_until to hold contacts until they match conditions.
      */
     #[JsonProperty('type')]
     public ?string $type;
@@ -216,8 +228,10 @@ class SequenceBranchPathStepInput extends JsonSerializableType
      *   localizations?: ?array<PushLocalization>,
      *   name?: ?string,
      *   nodeType?: ?value-of<SequenceBranchPathStepInputNodeType>,
+     *   notifyAdmins?: ?bool,
      *   platforms?: ?array<value-of<SequenceBranchPathStepInputPlatformsItem>>,
      *   previewText?: ?string,
+     *   recipients?: ?array<string>,
      *   replyProfileId?: ?string,
      *   replyTo?: ?string,
      *   replyToName?: ?string,
@@ -252,8 +266,10 @@ class SequenceBranchPathStepInput extends JsonSerializableType
         $this->localizations = $values['localizations'] ?? null;
         $this->name = $values['name'] ?? null;
         $this->nodeType = $values['nodeType'] ?? null;
+        $this->notifyAdmins = $values['notifyAdmins'] ?? null;
         $this->platforms = $values['platforms'] ?? null;
         $this->previewText = $values['previewText'] ?? null;
+        $this->recipients = $values['recipients'] ?? null;
         $this->replyProfileId = $values['replyProfileId'] ?? null;
         $this->replyTo = $values['replyTo'] ?? null;
         $this->replyToName = $values['replyToName'] ?? null;

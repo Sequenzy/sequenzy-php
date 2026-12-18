@@ -201,6 +201,12 @@ class SequenceStepInput extends JsonSerializableType
     public ?string $nodeType;
 
     /**
+     * @var ?bool $notifyAdmins Notification steps only. Notify workspace owner and admins (defaults to true).
+     */
+    #[JsonProperty('notifyAdmins')]
+    public ?bool $notifyAdmins;
+
+    /**
      * @var ?float $percentOff Percent discount. Required when discountType is percent.
      */
     #[JsonProperty('percentOff')]
@@ -231,6 +237,12 @@ class SequenceStepInput extends JsonSerializableType
     public ?string $provider;
 
     /**
+     * @var ?array<string> $recipients Notification steps only. Up to 10 explicit workspace member or same-domain teammate email addresses.
+     */
+    #[JsonProperty('recipients'), ArrayType(['string'])]
+    public ?array $recipients;
+
+    /**
      * @var ?string $replyProfileId Existing reply profile override for this email step.
      */
     #[JsonProperty('replyProfileId')]
@@ -255,7 +267,7 @@ class SequenceStepInput extends JsonSerializableType
     public ?string $senderProfileId;
 
     /**
-     * @var ?string $subject Email subject line for email steps.
+     * @var ?string $subject Email or notification subject line. Required for email and send_notification steps.
      */
     #[JsonProperty('subject')]
     public ?string $subject;
@@ -273,7 +285,7 @@ class SequenceStepInput extends JsonSerializableType
     public ?string $title;
 
     /**
-     * @var ?value-of<SequenceStepInputType> $type Step type. Omit or use email for email content; use sms for a native SMS step; use push for a push notification step; use create_discount for a dynamic discount; use update_subscriber for an Update Subscriber action.
+     * @var ?value-of<SequenceStepInputType> $type Step type. Omit or use email for email content; use sms for a native SMS step; use push for a push notification step; use send_notification to email workspace admins or same-domain teammates; use create_discount for a dynamic discount; use update_subscriber for an Update Subscriber action.
      */
     #[JsonProperty('type')]
     public ?string $type;
@@ -336,11 +348,13 @@ class SequenceStepInput extends JsonSerializableType
      *   maxRedemptions?: ?float,
      *   name?: ?string,
      *   nodeType?: ?value-of<SequenceStepInputNodeType>,
+     *   notifyAdmins?: ?bool,
      *   percentOff?: ?float,
      *   planIds?: ?array<string>,
      *   platforms?: ?array<value-of<SequenceStepInputPlatformsItem>>,
      *   previewText?: ?string,
      *   provider?: ?value-of<SequenceStepInputProvider>,
+     *   recipients?: ?array<string>,
      *   replyProfileId?: ?string,
      *   replyTo?: ?string,
      *   replyToName?: ?string,
@@ -390,11 +404,13 @@ class SequenceStepInput extends JsonSerializableType
         $this->maxRedemptions = $values['maxRedemptions'] ?? null;
         $this->name = $values['name'] ?? null;
         $this->nodeType = $values['nodeType'] ?? null;
+        $this->notifyAdmins = $values['notifyAdmins'] ?? null;
         $this->percentOff = $values['percentOff'] ?? null;
         $this->planIds = $values['planIds'] ?? null;
         $this->platforms = $values['platforms'] ?? null;
         $this->previewText = $values['previewText'] ?? null;
         $this->provider = $values['provider'] ?? null;
+        $this->recipients = $values['recipients'] ?? null;
         $this->replyProfileId = $values['replyProfileId'] ?? null;
         $this->replyTo = $values['replyTo'] ?? null;
         $this->replyToName = $values['replyToName'] ?? null;

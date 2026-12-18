@@ -72,12 +72,12 @@ class ListEmailSendsRequest extends JsonSerializableType
     public ?string $q;
 
     /**
-     * @var ?string $recipient Case-insensitive recipient email filter.
+     * @var ?string $recipient Case-insensitive recipient email filter. Matches full email addresses exactly, `user@` prefixes by prefix, `@domain` by domain suffix, and other terms by substring.
      */
     public ?string $recipient;
 
     /**
-     * @var ?string $search Case-insensitive subject/title or recipient search. `q` is accepted as an alias.
+     * @var ?string $search Case-insensitive subject/title or recipient search. Full email addresses (`user@example.com`), email prefixes (`user@`), and `@domain` filters (`@example.com`) match `recipientEmail` directly; other terms search both subject and recipient email. `q` is accepted as an alias.
      */
     public ?string $search;
 

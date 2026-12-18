@@ -17,7 +17,7 @@ class ConfigureInboundWebhookSequencesRequest extends JsonSerializableType
     public ?SequenceInboundWebhookFieldMapping $fieldMapping;
 
     /**
-     * @var ?value-of<ConfigureInboundWebhookSequencesRequestOptInMode> $optInMode Double opt-in behavior for brand-new contacts created by this webhook (`default` follows workspace double opt-in; `confirmed` creates brand-new contacts as active immediately while keeping existing unsubscribed/bounced contacts suppressed).
+     * @var ?value-of<ConfigureInboundWebhookSequencesRequestOptInMode> $optInMode Opt-in behavior for brand-new contacts created by this webhook (`default` follows workspace double opt-in; `confirmed` subscribes brand-new contacts immediately; `not_subscribed` adds brand-new contacts as not_subscribed without confirmation emails or default lists; existing contacts keep their status).
      */
     #[JsonProperty('optInMode')]
     public ?string $optInMode;

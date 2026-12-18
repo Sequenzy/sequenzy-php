@@ -13771,7 +13771,7 @@ $client->emailSends->list(
 <dl>
 <dd>
 
-**$recipient:** `?string` — Case-insensitive recipient email filter.
+**$recipient:** `?string` — Case-insensitive recipient email filter. Matches full email addresses exactly, `user@` prefixes by prefix, `@domain` by domain suffix, and other terms by substring.
     
 </dd>
 </dl>
@@ -13779,7 +13779,7 @@ $client->emailSends->list(
 <dl>
 <dd>
 
-**$search:** `?string` — Case-insensitive subject/title or recipient search. `q` is accepted as an alias.
+**$search:** `?string` — Case-insensitive subject/title or recipient search. Full email addresses (`user@example.com`), email prefixes (`user@`), and `@domain` filters (`@example.com`) match `recipientEmail` directly; other terms search both subject and recipient email. `q` is accepted as an alias.
     
 </dd>
 </dl>
@@ -25470,7 +25470,7 @@ $client->sequences->configureInboundWebhook(
 <dl>
 <dd>
 
-**$optInMode:** `?string` — Double opt-in behavior for brand-new contacts created by this webhook (`default` follows workspace double opt-in; `confirmed` creates brand-new contacts as active immediately while keeping existing unsubscribed/bounced contacts suppressed).
+**$optInMode:** `?string` — Opt-in behavior for brand-new contacts created by this webhook (`default` follows workspace double opt-in; `confirmed` subscribes brand-new contacts immediately; `not_subscribed` adds brand-new contacts as not_subscribed without confirmation emails or default lists; existing contacts keep their status).
     
 </dd>
 </dl>
@@ -38200,7 +38200,7 @@ the visible From.
 <dl>
 <dd>
 
-**$replyTo:** `?string` — Reply-to address as "Name <email>" or a bare email, optionally paired with replyToName. Mutually exclusive with replyProfileId. With reply tracking enabled, Sequenzy sends a trackable Reply-To and stores this address as its forwarding destination. Without a reply override, saved-template sends prefer the template reply profile; otherwise sends prefer the effective sending-domain default, then company default, then the first company reply profile.
+**$replyTo:** `string|array|null` — Reply-to address, comma-separated list, or array of up to 5 addresses (255 characters total) formatted as "Name <email>", "\"Name, Inc\" <email>", or a bare email. Pair a single bare address with replyToName instead of embedding a display name. Invalid values return 400; an empty string is treated as omitted. Mutually exclusive with replyProfileId. With reply tracking enabled, Sequenzy sends a trackable Reply-To and stores these addresses as forwarding destinations. Without a reply override, saved-template sends prefer the template reply profile; otherwise sends prefer the effective sending-domain default, then company default, then the first company reply profile.
     
 </dd>
 </dl>
@@ -39621,7 +39621,7 @@ $client->webhooks->createInbound(
 <dl>
 <dd>
 
-**$optInMode:** `?string` — Double opt-in behavior for brand-new contacts (`default` follows workspace double opt-in; `confirmed` creates brand-new contacts as active immediately while keeping existing unsubscribed/bounced contacts suppressed).
+**$optInMode:** `?string` — Opt-in behavior for brand-new contacts (`default` follows workspace double opt-in; `confirmed` subscribes brand-new contacts immediately; `not_subscribed` adds brand-new contacts as not_subscribed without confirmation emails or default lists; existing contacts keep their status).
     
 </dd>
 </dl>
@@ -40578,7 +40578,7 @@ $client->webhooks->updateInbound(
 <dl>
 <dd>
 
-**$optInMode:** `?string` — Double opt-in behavior for brand-new contacts (`default` follows workspace double opt-in; `confirmed` creates brand-new contacts as active immediately while keeping existing unsubscribed/bounced contacts suppressed).
+**$optInMode:** `?string` — Opt-in behavior for brand-new contacts (`default` follows workspace double opt-in; `confirmed` subscribes brand-new contacts immediately; `not_subscribed` adds brand-new contacts as not_subscribed without confirmation emails or default lists; existing contacts keep their status).
     
 </dd>
 </dl>

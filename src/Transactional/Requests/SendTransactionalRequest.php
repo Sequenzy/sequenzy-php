@@ -118,10 +118,13 @@ class SendTransactionalRequest extends JsonSerializableType
     public ?string $replyProfileId;
 
     /**
-     * @var ?string $replyTo Reply-to address as "Name <email>" or a bare email, optionally paired with replyToName. Mutually exclusive with replyProfileId. With reply tracking enabled, Sequenzy sends a trackable Reply-To and stores this address as its forwarding destination. Without a reply override, saved-template sends prefer the template reply profile; otherwise sends prefer the effective sending-domain default, then company default, then the first company reply profile.
+     * @var (
+     *    string
+     *   |array<string>
+     * )|null $replyTo Reply-to address, comma-separated list, or array of up to 5 addresses (255 characters total) formatted as "Name <email>", "\"Name, Inc\" <email>", or a bare email. Pair a single bare address with replyToName instead of embedding a display name. Invalid values return 400; an empty string is treated as omitted. Mutually exclusive with replyProfileId. With reply tracking enabled, Sequenzy sends a trackable Reply-To and stores these addresses as forwarding destinations. Without a reply override, saved-template sends prefer the template reply profile; otherwise sends prefer the effective sending-domain default, then company default, then the first company reply profile.
      */
-    #[JsonProperty('replyTo')]
-    public ?string $replyTo;
+    #[JsonProperty('replyTo'), Union('string', ['string'], 'null')]
+    public string|array|null $replyTo;
 
     /**
      * @var ?string $replyToName Display name for a bare replyTo address. Requires replyTo and is mutually exclusive with replyProfileId. Does not create a profile.
@@ -212,7 +215,10 @@ class SendTransactionalRequest extends JsonSerializableType
      *   html?: ?string,
      *   preview?: ?string,
      *   replyProfileId?: ?string,
-     *   replyTo?: ?string,
+     *   replyTo?: (
+     *    string
+     *   |array<string>
+     * )|null,
      *   replyToName?: ?string,
      *   senderProfileId?: ?string,
      *   slug?: ?string,
