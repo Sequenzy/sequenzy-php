@@ -7,7 +7,7 @@ use Sequenzy\Core\Json\JsonProperty;
 use Sequenzy\Core\Types\ArrayType;
 
 /**
- * The DNS records and their per-record verification status. Publish the DKIM record, DMARC when present, and the bounce records described by bounceRecords (returnPathCnameRecord when bounceRecords.style is cname, otherwise spfRecord and mxRecord; never both at the same name). Receiving mail is set up separately with receiving domains (/receiving-domains); the inbound* fields some older domains still return are deprecated. GET returns stored results; POST verify performs a fresh check.
+ * The DNS records and their per-record verification status. Publish every entry of records; the other fields hold the same records in older, per-record shapes and stay for compatibility. Receiving mail is set up separately with receiving domains (/receiving-domains); the inbound* fields some older domains still return are deprecated. GET returns stored results; POST verify performs a fresh check.
  */
 class WebsiteDnsRecords extends JsonSerializableType
 {
@@ -36,10 +36,16 @@ class WebsiteDnsRecords extends JsonSerializableType
     public ?string $inboundVerificationStatus;
 
     /**
-     * @var ?array<WebsiteDnsRecordsPlatformDnsRecordsItem> $platformDnsRecords Present on domains added with the per-domain CNAME record set. Publish these CNAMEs instead of the DKIM TXT record in byodkimRecord (a TXT published there still verifies, but a key change then needs a DNS change). Branch on whether this field is present. Only entries with required true block verification. dkim_spare lets Sequenzy change the DKIM key without a DNS change from you; ses_return_path, once it resolves, aligns SPF with your domain on every email.
+     * @var ?array<WebsiteDnsRecordsPlatformDnsRecordsItem> $platformDnsRecords Present on domains added with the per-domain CNAME record set. Does not include the first return path (returnPathCnameRecord); use records for the complete list. Publish these CNAMEs instead of the DKIM TXT record in byodkimRecord (a TXT published there still verifies, but a key change then needs a DNS change). Branch on whether this field is present. Only entries with required true block verification. dkim_spare lets Sequenzy change the DKIM key without a DNS change from you; ses_return_path, once it resolves, aligns SPF with your domain on every email.
      */
     #[JsonProperty('platformDnsRecords'), ArrayType([WebsiteDnsRecordsPlatformDnsRecordsItem::class])]
     public ?array $platformDnsRecords;
+
+    /**
+     * @var ?array<WebsiteDnsRecordsRecordsItem> $records Every DNS record to publish for this domain, in one list and one shape whatever record set the domain is on. Show or export this list. Only entries with required true block verification. Empty for Sequenzy's shared domains. A tracking domain on another root domain is not listed; read tracking instead. During a DNS upgrade these are the current records; the new ones are in dnsUpgrade.
+     */
+    #[JsonProperty('records'), ArrayType([WebsiteDnsRecordsRecordsItem::class])]
+    public ?array $records;
 
     /**
      * @var ?array<string, mixed> $returnPathCnameDiagnostic Why the bounce CNAME is not verified yet, when known.
@@ -78,6 +84,7 @@ class WebsiteDnsRecords extends JsonSerializableType
      *   inboundVerificationRecord?: ?WebsiteDnsRecordsInboundVerificationRecord,
      *   inboundVerificationStatus?: ?value-of<WebsiteDnsRecordsInboundVerificationStatus>,
      *   platformDnsRecords?: ?array<WebsiteDnsRecordsPlatformDnsRecordsItem>,
+     *   records?: ?array<WebsiteDnsRecordsRecordsItem>,
      *   returnPathCnameDiagnostic?: ?array<string, mixed>,
      *   returnPathCnameRecord?: ?WebsiteDnsRecordsReturnPathCnameRecord,
      *   returnPathCnameStatus?: ?value-of<WebsiteDnsRecordsReturnPathCnameStatus>,
@@ -93,6 +100,7 @@ class WebsiteDnsRecords extends JsonSerializableType
         $this->inboundVerificationRecord = $values['inboundVerificationRecord'] ?? null;
         $this->inboundVerificationStatus = $values['inboundVerificationStatus'] ?? null;
         $this->platformDnsRecords = $values['platformDnsRecords'] ?? null;
+        $this->records = $values['records'] ?? null;
         $this->returnPathCnameDiagnostic = $values['returnPathCnameDiagnostic'] ?? null;
         $this->returnPathCnameRecord = $values['returnPathCnameRecord'] ?? null;
         $this->returnPathCnameStatus = $values['returnPathCnameStatus'] ?? null;

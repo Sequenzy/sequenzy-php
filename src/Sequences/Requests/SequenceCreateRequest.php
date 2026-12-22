@@ -280,6 +280,12 @@ class SequenceCreateRequest extends JsonSerializableType
     public ?bool $sendToNotSubscribed;
 
     /**
+     * @var ?bool $showSequenceUnsubscribeLink Include a separate "Unsubscribe from this sequence" link alongside the default unsubscribe link in footers of emails sent by this sequence (default `false`).
+     */
+    #[JsonProperty('showSequenceUnsubscribeLink')]
+    public ?bool $showSequenceUnsubscribeLink;
+
+    /**
      * @var ?array<SequenceStepInput> $steps Explicit email and action steps. Provide either steps or goal, or omit both for a blank dashboard-compatible draft.
      */
     #[JsonProperty('steps'), ArrayType([SequenceStepInput::class])]
@@ -379,6 +385,7 @@ class SequenceCreateRequest extends JsonSerializableType
      *   senderProfileId?: ?string,
      *   sendingWindow?: ?SequenceSendingWindow,
      *   sendToNotSubscribed?: ?bool,
+     *   showSequenceUnsubscribeLink?: ?bool,
      *   steps?: ?array<SequenceStepInput>,
      *   stopCondition?: ?SequenceStopCondition,
      *   stopOnSegmentExit?: ?bool,
@@ -432,6 +439,7 @@ class SequenceCreateRequest extends JsonSerializableType
         $this->senderProfileId = $values['senderProfileId'] ?? null;
         $this->sendingWindow = $values['sendingWindow'] ?? null;
         $this->sendToNotSubscribed = $values['sendToNotSubscribed'] ?? null;
+        $this->showSequenceUnsubscribeLink = $values['showSequenceUnsubscribeLink'] ?? null;
         $this->steps = $values['steps'] ?? null;
         $this->stopCondition = $values['stopCondition'] ?? null;
         $this->stopOnSegmentExit = $values['stopOnSegmentExit'] ?? null;

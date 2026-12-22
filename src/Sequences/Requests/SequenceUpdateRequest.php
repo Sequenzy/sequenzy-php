@@ -316,6 +316,12 @@ class SequenceUpdateRequest extends JsonSerializableType
     public ?bool $sendToNotSubscribed;
 
     /**
+     * @var ?bool $showSequenceUnsubscribeLink Include a separate "Unsubscribe from this sequence" link alongside the default unsubscribe link in footers of emails sent by this sequence (default `false`).
+     */
+    #[JsonProperty('showSequenceUnsubscribeLink')]
+    public ?bool $showSequenceUnsubscribeLink;
+
+    /**
      * @var ?array<SequenceSmsStepUpdateInput> $smsSteps Content updates for existing SMS steps, targeted by action_sms nodeId. Content-only edits; use insertSteps to create new SMS steps.
      */
     #[JsonProperty('smsSteps'), ArrayType([SequenceSmsStepUpdateInput::class])]
@@ -432,6 +438,7 @@ class SequenceUpdateRequest extends JsonSerializableType
      *   senderProfileId?: ?string,
      *   sendingWindow?: ?SequenceSendingWindow,
      *   sendToNotSubscribed?: ?bool,
+     *   showSequenceUnsubscribeLink?: ?bool,
      *   smsSteps?: ?array<SequenceSmsStepUpdateInput>,
      *   steps?: ?array<SequenceEmailUpdateInput>,
      *   stopCondition?: ?SequenceStopCondition,
@@ -492,6 +499,7 @@ class SequenceUpdateRequest extends JsonSerializableType
         $this->senderProfileId = $values['senderProfileId'] ?? null;
         $this->sendingWindow = $values['sendingWindow'] ?? null;
         $this->sendToNotSubscribed = $values['sendToNotSubscribed'] ?? null;
+        $this->showSequenceUnsubscribeLink = $values['showSequenceUnsubscribeLink'] ?? null;
         $this->smsSteps = $values['smsSteps'] ?? null;
         $this->steps = $values['steps'] ?? null;
         $this->stopCondition = $values['stopCondition'] ?? null;

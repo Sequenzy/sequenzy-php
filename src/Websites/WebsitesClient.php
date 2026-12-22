@@ -15,6 +15,7 @@ use JsonException;
 use Psr\Http\Client\ClientExceptionInterface;
 use Sequenzy\Websites\Requests\ConfigureSendingDomainTrackingRequest;
 use Sequenzy\Websites\Types\ConfigureSendingDomainTrackingResponse;
+use Sequenzy\Websites\Types\DeleteWebsitesResponse;
 use Sequenzy\Websites\Types\GetWebsitesResponse;
 use Sequenzy\Websites\Types\ListWebsitesResponse;
 use Sequenzy\Websites\Requests\StartSendingDomainDnsUpgradeRequest;
@@ -116,15 +117,13 @@ class WebsitesClient
     }
 
     /**
-     * Deprecated: tracking is company-wide; use PUT /tracking-domain. Sets <trackingPrefix>.<domain> as the company tracking domain when the company has none. Publish the returned tracking.cnameRecord; sending never waits for it, and links use the shared Sequenzy tracking domain until it verifies. Repeating the company's current tracking hostname is a no-op. A different value is accepted but changes nothing, and the response message says so; it never replaces the company setting.
+     * Sets the reply address for emails sent from this domain. It is used when an email has no Reply-To of its own; replyTo null goes back to the workspace default. Changing the workspace default reply address keeps it, except on a domain that shares a root domain with the old or new default, on a domain whose own reply address is the old or new default, and in a workspace with a single custom root domain. Send replyTo, trackingPrefix or both. trackingPrefix is deprecated: tracking is company-wide; use PUT /tracking-domain. It sets <trackingPrefix>.<domain> as the company tracking domain when the company has none; otherwise it is accepted but changes nothing, and the response message says so. Requires websites:write.
      *
      * Example:
      * ```php
      * $client->websites->configureSendingDomainTracking(
      *     'domain',
-     *     new ConfigureSendingDomainTrackingRequest([
-     *         'trackingPrefix' => 'trackingPrefix',
-     *     ]),
+     *     new ConfigureSendingDomainTrackingRequest([]),
      * );
      * ```
      *
@@ -142,7 +141,7 @@ class WebsitesClient
      * @throws SequenzyException
      * @throws SequenzyApiException
      */
-    public function configureSendingDomainTracking(string $domain, ConfigureSendingDomainTrackingRequest $request, ?array $options = null): ?ConfigureSendingDomainTrackingResponse
+    public function configureSendingDomainTracking(string $domain, ConfigureSendingDomainTrackingRequest $request = new ConfigureSendingDomainTrackingRequest(), ?array $options = null): ?ConfigureSendingDomainTrackingResponse
     {
         $options = array_merge($this->options, $options ?? []);
         try {
@@ -162,6 +161,61 @@ class WebsitesClient
                     return null;
                 }
                 return ConfigureSendingDomainTrackingResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Permanently removes a custom sending domain from the authenticated company, deleting its sender profiles and cleaning up owned tracking hostnames, unverified receiving domains on the same hostname, and the SES identity. Senders are not copied to a domain of another brand (another root domain). They are copied first when the remaining domain has the same root domain, when the removed domain has the default sender, or when removing the last custom domain, which restores a shared sending domain. Returns 400 for built-in shared domains and 409 if any sender profile on the domain is used by a live campaign, active sequence, or transactional email. Requires websites:delete and owner or admin access.
+     *
+     * Example:
+     * ```php
+     * $client->websites->delete(
+     *     'domain',
+     * );
+     * ```
+     *
+     * @param string $domain Configured custom sending domain to remove
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?DeleteWebsitesResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function delete(string $domain, ?array $options = null): ?DeleteWebsitesResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "websites/{$domain}",
+                    method: HttpMethod::DELETE,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return DeleteWebsitesResponse::fromJson($json);
             }
         } catch (JsonException $e) {
             throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);

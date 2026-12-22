@@ -30,7 +30,7 @@ class ListSubscribersRequest extends JsonSerializableType
     public ?string $email;
 
     /**
-     * @var ?value-of<ListSubscribersRequestIncludeTotal> $includeTotal Pass `false` to skip the total-count query on page-numbered requests. Cursor requests always skip it.
+     * @var ?value-of<ListSubscribersRequestIncludeTotal> $includeTotal Pass `false` to skip the total-count query on page-numbered requests. Cursor requests always skip it. The returned `total` is exact, except that an unfiltered list in a workspace with more than 10,000 contacts may report a `total` (and `totalPages`) up to 15 seconds old. The contacts, `hasMore` and `nextCursor` are always current.
      */
     public ?string $includeTotal;
 

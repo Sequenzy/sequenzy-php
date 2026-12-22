@@ -32,6 +32,18 @@ class AddWebsitesRequest extends JsonSerializableType
     public ?string $mailFromPrefix;
 
     /**
+     * @var ?string $replyTo Reply address for emails sent from this domain. Omit to use the workspace default. An invalid address returns 400 and the domain is not added. Applies only when the domain is created; change it with PATCH /websites/{domain}.
+     */
+    #[JsonProperty('replyTo')]
+    public ?string $replyTo;
+
+    /**
+     * @var ?string $replyToName Display name of replyTo. Requires replyTo. Defaults to the part before the @. An address already saved as a reply profile keeps its saved name.
+     */
+    #[JsonProperty('replyToName')]
+    public ?string $replyToName;
+
+    /**
      * @var ?bool $separateTracking When true, creates a dedicated tracking domain for this sending domain even if another sending domain on the same root already has one.
      */
     #[JsonProperty('separateTracking')]
@@ -49,6 +61,8 @@ class AddWebsitesRequest extends JsonSerializableType
      *   fromLocalPart?: ?string,
      *   fromName?: ?string,
      *   mailFromPrefix?: ?string,
+     *   replyTo?: ?string,
+     *   replyToName?: ?string,
      *   separateTracking?: ?bool,
      *   trackingPrefix?: ?string,
      * } $values
@@ -60,6 +74,8 @@ class AddWebsitesRequest extends JsonSerializableType
         $this->fromLocalPart = $values['fromLocalPart'] ?? null;
         $this->fromName = $values['fromName'] ?? null;
         $this->mailFromPrefix = $values['mailFromPrefix'] ?? null;
+        $this->replyTo = $values['replyTo'] ?? null;
+        $this->replyToName = $values['replyToName'] ?? null;
         $this->separateTracking = $values['separateTracking'] ?? null;
         $this->trackingPrefix = $values['trackingPrefix'] ?? null;
     }

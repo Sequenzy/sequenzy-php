@@ -52,6 +52,7 @@ class SequenceListItem extends JsonSerializableType
      *   senderProfileId?: ?string,
      *   sendingWindow?: ?SequenceSendingWindow,
      *   sendToNotSubscribed?: ?bool,
+     *   showSequenceUnsubscribeLink?: ?bool,
      *   status?: ?value-of<SequenceStatus>,
      *   trigger?: ?string,
      *   triggerConfig?: ?array<string, mixed>,
@@ -96,6 +97,7 @@ class SequenceListItem extends JsonSerializableType
         $this->senderProfileId = $values['senderProfileId'] ?? null;
         $this->sendingWindow = $values['sendingWindow'] ?? null;
         $this->sendToNotSubscribed = $values['sendToNotSubscribed'] ?? null;
+        $this->showSequenceUnsubscribeLink = $values['showSequenceUnsubscribeLink'] ?? null;
         $this->status = $values['status'] ?? null;
         $this->trigger = $values['trigger'] ?? null;
         $this->triggerConfig = $values['triggerConfig'] ?? null;

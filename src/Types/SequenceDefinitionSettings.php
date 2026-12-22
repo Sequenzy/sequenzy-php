@@ -69,6 +69,12 @@ class SequenceDefinitionSettings extends JsonSerializableType
     public ?bool $sendToNotSubscribed;
 
     /**
+     * @var ?bool $showSequenceUnsubscribeLink Whether footers of emails sent by this sequence include a separate "Unsubscribe from this sequence" link alongside the default unsubscribe link.
+     */
+    #[JsonProperty('showSequenceUnsubscribeLink')]
+    public ?bool $showSequenceUnsubscribeLink;
+
+    /**
      * @var ?SequenceDefinitionSettingsStopCondition $stopCondition
      */
     #[JsonProperty('stopCondition')]
@@ -92,6 +98,7 @@ class SequenceDefinitionSettings extends JsonSerializableType
      *   senderProfileId?: ?string,
      *   sendingWindow?: ?array<string, mixed>,
      *   sendToNotSubscribed?: ?bool,
+     *   showSequenceUnsubscribeLink?: ?bool,
      *   stopCondition?: ?SequenceDefinitionSettingsStopCondition,
      *   userCancellable?: ?bool,
      * } $values
@@ -109,6 +116,7 @@ class SequenceDefinitionSettings extends JsonSerializableType
         $this->senderProfileId = $values['senderProfileId'] ?? null;
         $this->sendingWindow = $values['sendingWindow'] ?? null;
         $this->sendToNotSubscribed = $values['sendToNotSubscribed'] ?? null;
+        $this->showSequenceUnsubscribeLink = $values['showSequenceUnsubscribeLink'] ?? null;
         $this->stopCondition = $values['stopCondition'] ?? null;
         $this->userCancellable = $values['userCancellable'] ?? null;
     }

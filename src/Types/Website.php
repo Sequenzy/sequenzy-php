@@ -29,7 +29,7 @@ class Website extends JsonSerializableType
     public ?array $dkim;
 
     /**
-     * @var ?WebsiteDnsRecords $dnsRecords The DNS records and their per-record verification status. Publish the DKIM record, DMARC when present, and the bounce records described by bounceRecords (returnPathCnameRecord when bounceRecords.style is cname, otherwise spfRecord and mxRecord; never both at the same name). Receiving mail is set up separately with receiving domains (/receiving-domains); the inbound* fields some older domains still return are deprecated. GET returns stored results; POST verify performs a fresh check.
+     * @var ?WebsiteDnsRecords $dnsRecords The DNS records and their per-record verification status. Publish every entry of records; the other fields hold the same records in older, per-record shapes and stay for compatibility. Receiving mail is set up separately with receiving domains (/receiving-domains); the inbound* fields some older domains still return are deprecated. GET returns stored results; POST verify performs a fresh check.
      */
     #[JsonProperty('dnsRecords')]
     public ?WebsiteDnsRecords $dnsRecords;
@@ -95,6 +95,12 @@ class Website extends JsonSerializableType
     public ?bool $readyToSend;
 
     /**
+     * @var ?WebsiteReplyTo $replyTo The domain's own reply address, used when an email from this domain has no Reply-To of its own. Null when the domain uses the workspace default. Set it with PATCH /websites/{domain}.
+     */
+    #[JsonProperty('replyTo')]
+    public ?WebsiteReplyTo $replyTo;
+
+    /**
      * @var ?array<string, mixed> $spf Normalized SPF status, expected record, and diagnostics.
      */
     #[JsonProperty('spf'), ArrayType(['string' => 'mixed'])]
@@ -128,6 +134,7 @@ class Website extends JsonSerializableType
      *   nextVerificationAt?: ?DateTime,
      *   readiness?: ?WebsiteReadiness,
      *   readyToSend?: ?bool,
+     *   replyTo?: ?WebsiteReplyTo,
      *   spf?: ?array<string, mixed>,
      *   status?: ?value-of<WebsiteStatus>,
      *   tracking?: ?WebsiteTracking,
@@ -150,6 +157,7 @@ class Website extends JsonSerializableType
         $this->nextVerificationAt = $values['nextVerificationAt'] ?? null;
         $this->readiness = $values['readiness'] ?? null;
         $this->readyToSend = $values['readyToSend'] ?? null;
+        $this->replyTo = $values['replyTo'] ?? null;
         $this->spf = $values['spf'] ?? null;
         $this->status = $values['status'] ?? null;
         $this->tracking = $values['tracking'] ?? null;

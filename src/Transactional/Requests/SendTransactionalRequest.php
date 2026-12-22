@@ -69,7 +69,7 @@ class SendTransactionalRequest extends JsonSerializableType
 
     /**
      * Custom from address. Format: "Name <email>" or just "email".
-     * The domain must be verified for your account. If not verified, this field is silently ignored.
+     * The domain must be verified for your account. By default, if not verified, this field is silently ignored; set `strictFrom: true` to reject with 400 instead.
      * When the address exactly matches an existing sender identity (the display name disambiguates if
      * several identities share the address), that identity - including its sending route - is used for
      * the send; otherwise the template or company-default identity is kept and this field only changes
@@ -143,6 +143,12 @@ class SendTransactionalRequest extends JsonSerializableType
      */
     #[JsonProperty('slug')]
     public ?string $slug;
+
+    /**
+     * @var ?bool $strictFrom When true, rejects the request with 400 if `from` is missing, invalid, or its sending domain is not verified and ready to send, instead of silently falling back to the default sender. Also prevents delivery-time fallback to a shared domain if the custom domain fails after acceptance: the email waits and retries, or fails, instead of going out under another address. A dashboard retry keeps these rules for 7 days and for requests up to 4 MB; a later or larger retry, or a separate retry of one CC or BCC copy, is sent without strictFrom. Shared Sequenzy domains return 400. With a bare `from` address, the display name is the one saved for exactly that address in your sender profiles; the email has none when no single profile matches or when a sender on another root domain has the same name, unless `from` is on your workspace's website domain (a domain added without `fromName` copies the default sender's). Pass "Name <email>" to set it on the send. Without a `replyTo` or `replyProfileId`, the Reply-To never comes from another root domain by default: it is the domain's own reply address, or a template or workspace reply address on the same root domain as `from`, otherwise the `from` address. Replies are tracked only when you have a receiving domain on that root domain. Requires `from`.
+     */
+    #[JsonProperty('strictFrom')]
+    public ?bool $strictFrom;
 
     /**
      * @var ?string $subject Email subject (required if not using slug)
@@ -222,6 +228,7 @@ class SendTransactionalRequest extends JsonSerializableType
      *   replyToName?: ?string,
      *   senderProfileId?: ?string,
      *   slug?: ?string,
+     *   strictFrom?: ?bool,
      *   subject?: ?string,
      *   subscriberExternalId?: ?string,
      *   templateId?: ?string,
@@ -251,6 +258,7 @@ class SendTransactionalRequest extends JsonSerializableType
         $this->replyToName = $values['replyToName'] ?? null;
         $this->senderProfileId = $values['senderProfileId'] ?? null;
         $this->slug = $values['slug'] ?? null;
+        $this->strictFrom = $values['strictFrom'] ?? null;
         $this->subject = $values['subject'] ?? null;
         $this->subscriberExternalId = $values['subscriberExternalId'] ?? null;
         $this->templateId = $values['templateId'] ?? null;

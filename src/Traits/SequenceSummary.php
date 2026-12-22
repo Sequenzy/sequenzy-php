@@ -49,6 +49,7 @@ use Sequenzy\Core\Types\Date;
  * @property ?string $senderProfileId
  * @property ?SequenceSendingWindow $sendingWindow
  * @property ?bool $sendToNotSubscribed
+ * @property ?bool $showSequenceUnsubscribeLink
  * @property ?value-of<SequenceStatus> $status
  * @property ?string $trigger
  * @property ?array<string, mixed> $triggerConfig
@@ -254,6 +255,12 @@ trait SequenceSummary
      */
     #[JsonProperty('sendToNotSubscribed')]
     public ?bool $sendToNotSubscribed;
+
+    /**
+     * @var ?bool $showSequenceUnsubscribeLink Whether footers of emails sent by this sequence include a separate "Unsubscribe from this sequence" link alongside the default unsubscribe link.
+     */
+    #[JsonProperty('showSequenceUnsubscribeLink')]
+    public ?bool $showSequenceUnsubscribeLink;
 
     /**
      * @var ?value-of<SequenceStatus> $status

@@ -209,6 +209,12 @@ class SequenceSummary extends JsonSerializableType
     public ?bool $sendToNotSubscribed;
 
     /**
+     * @var ?bool $showSequenceUnsubscribeLink Whether footers of emails sent by this sequence include a separate "Unsubscribe from this sequence" link alongside the default unsubscribe link.
+     */
+    #[JsonProperty('showSequenceUnsubscribeLink')]
+    public ?bool $showSequenceUnsubscribeLink;
+
+    /**
      * @var ?value-of<SequenceStatus> $status
      */
     #[JsonProperty('status')]
@@ -273,6 +279,7 @@ class SequenceSummary extends JsonSerializableType
      *   senderProfileId?: ?string,
      *   sendingWindow?: ?SequenceSendingWindow,
      *   sendToNotSubscribed?: ?bool,
+     *   showSequenceUnsubscribeLink?: ?bool,
      *   status?: ?value-of<SequenceStatus>,
      *   trigger?: ?string,
      *   triggerConfig?: ?array<string, mixed>,
@@ -316,6 +323,7 @@ class SequenceSummary extends JsonSerializableType
         $this->senderProfileId = $values['senderProfileId'] ?? null;
         $this->sendingWindow = $values['sendingWindow'] ?? null;
         $this->sendToNotSubscribed = $values['sendToNotSubscribed'] ?? null;
+        $this->showSequenceUnsubscribeLink = $values['showSequenceUnsubscribeLink'] ?? null;
         $this->status = $values['status'] ?? null;
         $this->trigger = $values['trigger'] ?? null;
         $this->triggerConfig = $values['triggerConfig'] ?? null;

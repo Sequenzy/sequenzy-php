@@ -31,4 +31,6 @@ enum OutboundWebhookEventType: string
     case SequenceFailed = "sequence.failed";
     case PollAnswered = "poll.answered";
     case PollCommented = "poll.commented";
+    case DomainVerified = "domain.verified";
+    case DomainFailed = "domain.failed";
 }
