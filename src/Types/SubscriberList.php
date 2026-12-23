@@ -10,7 +10,7 @@ use Sequenzy\Core\Types\Date;
 class SubscriberList extends JsonSerializableType
 {
     /**
-     * @var ?int $activeSubscriberCount Current list members with status=active. May include phone-only contacts without an email address.
+     * @var ?int $activeSubscriberCount Current list members with status=active, or null when the count is unknown. May include phone-only contacts without an email address.
      */
     #[JsonProperty('activeSubscriberCount')]
     public ?int $activeSubscriberCount;
@@ -20,6 +20,24 @@ class SubscriberList extends JsonSerializableType
      */
     #[JsonProperty('allowMemberUnsubscribe')]
     public ?bool $allowMemberUnsubscribe;
+
+    /**
+     * @var ?bool $approximate Present and true when the counts were not taken for this request. They are recent counts of a large account, or the last known ones because counting was slow or failed.
+     */
+    #[JsonProperty('approximate')]
+    public ?bool $approximate;
+
+    /**
+     * @var ?DateTime $countedAt When the returned counts were taken. Absent when they are unknown.
+     */
+    #[JsonProperty('countedAt'), Date(Date::TYPE_DATETIME)]
+    public ?DateTime $countedAt;
+
+    /**
+     * @var ?bool $countUnavailable Present and true when the counts are unknown, because counting was slow or failed and there is no earlier count.
+     */
+    #[JsonProperty('countUnavailable')]
+    public ?bool $countUnavailable;
 
     /**
      * @var ?DateTime $createdAt
@@ -52,7 +70,7 @@ class SubscriberList extends JsonSerializableType
     public ?string $name;
 
     /**
-     * @var ?int $subscriberCount Current list members of any status. Memberships with unsubscribedAt set are excluded.
+     * @var ?int $subscriberCount Current list members of any status, or null when the count is unknown. Memberships with unsubscribedAt set are excluded. Null does not mean the list is empty.
      */
     #[JsonProperty('subscriberCount')]
     public ?int $subscriberCount;
@@ -67,6 +85,9 @@ class SubscriberList extends JsonSerializableType
      * @param array{
      *   activeSubscriberCount?: ?int,
      *   allowMemberUnsubscribe?: ?bool,
+     *   approximate?: ?bool,
+     *   countedAt?: ?DateTime,
+     *   countUnavailable?: ?bool,
      *   createdAt?: ?DateTime,
      *   description?: ?string,
      *   id?: ?string,
@@ -81,6 +102,9 @@ class SubscriberList extends JsonSerializableType
     ) {
         $this->activeSubscriberCount = $values['activeSubscriberCount'] ?? null;
         $this->allowMemberUnsubscribe = $values['allowMemberUnsubscribe'] ?? null;
+        $this->approximate = $values['approximate'] ?? null;
+        $this->countedAt = $values['countedAt'] ?? null;
+        $this->countUnavailable = $values['countUnavailable'] ?? null;
         $this->createdAt = $values['createdAt'] ?? null;
         $this->description = $values['description'] ?? null;
         $this->id = $values['id'] ?? null;
