@@ -6864,7 +6864,7 @@ $client->campaigns->create(
 <dl>
 <dd>
 
-**$targetLists:** `?array` — Campaign audience saved on the draft. Omit to leave targeting unset and choose it when scheduling. The object is a union discriminated on type: {"type":"all"}, {"type":"lists","listIds":["list_123"]}, {"type":"segment","segmentId":"seg_123"}, {"type":"filtered","filters":[],"filterJoinOperator":"and"}, {"type":"rules","include":[],"includeJoinOperator":"or","exclude":[]} (set includeJoinOperator to "and" to intersect multiple include rules). Mutually exclusive with segmentId and listIds.
+**$targetLists:** `?array` — Campaign audience saved on the draft. Omit to leave targeting unset and choose it when scheduling. The object is a union discriminated on type: {"type":"all"}, {"type":"lists","listIds":["list_123"]}, {"type":"segment","segmentId":"seg_123"}, {"type":"filtered","filters":[{"id":"f1","field":"tag","operator":"contains","value":"vip"}],"filterJoinOperator":"and"}, {"type":"rules","include":[],"includeJoinOperator":"or","exclude":[]} (set includeJoinOperator to "and" to intersect multiple include rules). Each filter takes one of the operators its field supports, as listed on the `operator` property of the `FilterLeaf` schema; any other pair is rejected with a 400 that names the valid ones. Mutually exclusive with segmentId and listIds.
     
 </dd>
 </dl>
@@ -9078,7 +9078,7 @@ $client->campaigns->schedule(
 <dl>
 <dd>
 
-**$targetLists:** `?array` — Optional targeting object. Omit to reuse saved targeting - or, when none is saved, ALL active subscribers. The object is a union discriminated on type: {"type":"all"}, {"type":"lists","listIds":["list_123"]}, {"type":"segment","segmentId":"seg_123"}, {"type":"filtered","filters":[],"filterJoinOperator":"and"}, {"type":"rules","include":[],"includeJoinOperator":"or","exclude":[]} (set includeJoinOperator to "and" to intersect multiple include rules). Mutually exclusive with listIds.
+**$targetLists:** `?array` — Optional targeting object. Omit to reuse saved targeting - or, when none is saved, ALL active subscribers. The object is a union discriminated on type: {"type":"all"}, {"type":"lists","listIds":["list_123"]}, {"type":"segment","segmentId":"seg_123"}, {"type":"filtered","filters":[{"id":"f1","field":"tag","operator":"contains","value":"vip"}],"filterJoinOperator":"and"}, {"type":"rules","include":[],"includeJoinOperator":"or","exclude":[]} (set includeJoinOperator to "and" to intersect multiple include rules). Each filter takes one of the operators its field supports, as listed on the `operator` property of the `FilterLeaf` schema; any other pair is rejected with a 400 that names the valid ones. Mutually exclusive with listIds.
     
 </dd>
 </dl>
@@ -9183,7 +9183,7 @@ $client->campaigns->send(
 <dl>
 <dd>
 
-**$targetLists:** `?array` — Optional targeting object. Omit to reuse saved targeting or all active subscribers. Mutually exclusive with listIds.
+**$targetLists:** `?array` — Optional targeting object. Omit to reuse saved targeting or all active subscribers. Mutually exclusive with listIds. Filters take the operators listed on the `operator` property of the `FilterLeaf` schema.
     
 </dd>
 </dl>
@@ -9629,7 +9629,7 @@ $client->campaigns->update(
 <dl>
 <dd>
 
-**$targetLists:** `?array` — Replacement campaign audience, using the same shapes as campaign create, e.g. {"type":"lists","listIds":["list_123"]}. Send null to clear saved targeting and choose the audience when scheduling; omit to leave it unchanged. Mutually exclusive with segmentId and listIds.
+**$targetLists:** `?array` — Replacement campaign audience, using the same shapes as campaign create, e.g. {"type":"lists","listIds":["list_123"]}. Send null to clear saved targeting and choose the audience when scheduling; omit to leave it unchanged. Mutually exclusive with segmentId and listIds. Filters take the operators listed on the `operator` property of the `FilterLeaf` schema.
     
 </dd>
 </dl>
@@ -14915,7 +14915,7 @@ $client->inApp->createInAppCampaign(
 <dl>
 <dd>
 
-**$targetLists:** `?array` — Audience, same shape as campaign targetLists, for example {"type":"all"}, {"type":"lists","listIds":["..."]}, {"type":"segment","segmentId":"..."} or {"type":"rules","include":[...],"exclude":[...]}. Email status does not matter. Each contact is checked when their app fetches its feed while the campaign is live.
+**$targetLists:** `?array` — Audience, same shape as campaign targetLists, for example {"type":"all"}, {"type":"lists","listIds":["..."]}, {"type":"segment","segmentId":"..."} or {"type":"rules","include":[...],"exclude":[...]}. Email status does not matter. Each contact is checked when their app fetches its feed while the campaign is live. Filters take the operators listed on the `operator` property of the `FilterLeaf` schema.
     
 </dd>
 </dl>
@@ -15210,7 +15210,7 @@ $client->inApp->estimateInAppCampaignRecipients(
 <dl>
 <dd>
 
-**$targetLists:** `array` — Audience, same shape as campaign targetLists.
+**$targetLists:** `array` — Audience, same shape as campaign targetLists. Filters take the operators listed on the `operator` property of the `FilterLeaf` schema.
     
 </dd>
 </dl>
@@ -16153,7 +16153,7 @@ $client->inApp->updateInAppCampaign(
 <dl>
 <dd>
 
-**$targetLists:** `?array` — Audience, same shape as campaign targetLists, for example {"type":"all"}, {"type":"lists","listIds":["..."]}, {"type":"segment","segmentId":"..."} or {"type":"rules","include":[...],"exclude":[...]}. Email status does not matter. Each contact is checked when their app fetches its feed while the campaign is live.
+**$targetLists:** `?array` — Audience, same shape as campaign targetLists, for example {"type":"all"}, {"type":"lists","listIds":["..."]}, {"type":"segment","segmentId":"..."} or {"type":"rules","include":[...],"exclude":[...]}. Email status does not matter. Each contact is checked when their app fetches its feed while the campaign is live. Filters take the operators listed on the `operator` property of the `FilterLeaf` schema.
     
 </dd>
 </dl>
@@ -21173,7 +21173,7 @@ $client->push->createPushCampaign(
 <dl>
 <dd>
 
-**$targetLists:** `?array` — Audience, same shape as campaign targetLists, for example {"type":"all"}, {"type":"lists","listIds":["..."]}, {"type":"segment","segmentId":"..."} or {"type":"rules","include":[...]}. Only contacts with an active push device receive the campaign.
+**$targetLists:** `?array` — Audience, same shape as campaign targetLists, for example {"type":"all"}, {"type":"lists","listIds":["..."]}, {"type":"segment","segmentId":"..."} or {"type":"rules","include":[...]}. Only contacts with an active push device receive the campaign. Filters take the operators listed on the `operator` property of the `FilterLeaf` schema.
     
 </dd>
 </dl>
@@ -21665,7 +21665,7 @@ $client->push->estimatePushCampaignRecipients(
 <dl>
 <dd>
 
-**$targetLists:** `array` — Audience, same shape as campaign targetLists.
+**$targetLists:** `array` — Audience, same shape as campaign targetLists. Filters take the operators listed on the `operator` property of the `FilterLeaf` schema.
     
 </dd>
 </dl>
@@ -23501,7 +23501,7 @@ $client->push->updatePushCampaign(
 <dl>
 <dd>
 
-**$targetLists:** `?array` — Audience, same shape as campaign targetLists.
+**$targetLists:** `?array` — Audience, same shape as campaign targetLists. Filters take the operators listed on the `operator` property of the `FilterLeaf` schema.
     
 </dd>
 </dl>

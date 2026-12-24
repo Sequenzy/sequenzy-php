@@ -39,7 +39,7 @@ class SendCampaignsRequest extends JsonSerializableType
     public ?float $spreadOverHours;
 
     /**
-     * @var ?array<string, mixed> $targetLists Optional targeting object. Omit to reuse saved targeting or all active subscribers. Mutually exclusive with listIds.
+     * @var ?array<string, mixed> $targetLists Optional targeting object. Omit to reuse saved targeting or all active subscribers. Mutually exclusive with listIds. Filters take the operators listed on the `operator` property of the `FilterLeaf` schema.
      */
     #[JsonProperty('targetLists'), ArrayType(['string' => 'mixed'])]
     public ?array $targetLists;

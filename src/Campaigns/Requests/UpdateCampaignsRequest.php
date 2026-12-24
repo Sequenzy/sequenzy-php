@@ -161,7 +161,7 @@ class UpdateCampaignsRequest extends JsonSerializableType
     public ?string $subject;
 
     /**
-     * @var ?array<string, mixed> $targetLists Replacement campaign audience, using the same shapes as campaign create, e.g. {"type":"lists","listIds":["list_123"]}. Send null to clear saved targeting and choose the audience when scheduling; omit to leave it unchanged. Mutually exclusive with segmentId and listIds.
+     * @var ?array<string, mixed> $targetLists Replacement campaign audience, using the same shapes as campaign create, e.g. {"type":"lists","listIds":["list_123"]}. Send null to clear saved targeting and choose the audience when scheduling; omit to leave it unchanged. Mutually exclusive with segmentId and listIds. Filters take the operators listed on the `operator` property of the `FilterLeaf` schema.
      */
     #[JsonProperty('targetLists'), ArrayType(['string' => 'mixed'])]
     public ?array $targetLists;

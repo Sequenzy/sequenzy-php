@@ -66,7 +66,7 @@ class ScheduleCampaignsRequest extends JsonSerializableType
     public ?float $spreadOverHours;
 
     /**
-     * @var ?array<string, mixed> $targetLists Optional targeting object. Omit to reuse saved targeting - or, when none is saved, ALL active subscribers. The object is a union discriminated on type: {"type":"all"}, {"type":"lists","listIds":["list_123"]}, {"type":"segment","segmentId":"seg_123"}, {"type":"filtered","filters":[],"filterJoinOperator":"and"}, {"type":"rules","include":[],"includeJoinOperator":"or","exclude":[]} (set includeJoinOperator to "and" to intersect multiple include rules). Mutually exclusive with listIds.
+     * @var ?array<string, mixed> $targetLists Optional targeting object. Omit to reuse saved targeting - or, when none is saved, ALL active subscribers. The object is a union discriminated on type: {"type":"all"}, {"type":"lists","listIds":["list_123"]}, {"type":"segment","segmentId":"seg_123"}, {"type":"filtered","filters":[{"id":"f1","field":"tag","operator":"contains","value":"vip"}],"filterJoinOperator":"and"}, {"type":"rules","include":[],"includeJoinOperator":"or","exclude":[]} (set includeJoinOperator to "and" to intersect multiple include rules). Each filter takes one of the operators its field supports, as listed on the `operator` property of the `FilterLeaf` schema; any other pair is rejected with a 400 that names the valid ones. Mutually exclusive with listIds.
      */
     #[JsonProperty('targetLists'), ArrayType(['string' => 'mixed'])]
     public ?array $targetLists;

@@ -37,7 +37,7 @@ class UpdateInAppCampaignRequest extends JsonSerializableType
     public ?string $priority;
 
     /**
-     * @var ?array<string, mixed> $targetLists Audience, same shape as campaign targetLists, for example {"type":"all"}, {"type":"lists","listIds":["..."]}, {"type":"segment","segmentId":"..."} or {"type":"rules","include":[...],"exclude":[...]}. Email status does not matter. Each contact is checked when their app fetches its feed while the campaign is live.
+     * @var ?array<string, mixed> $targetLists Audience, same shape as campaign targetLists, for example {"type":"all"}, {"type":"lists","listIds":["..."]}, {"type":"segment","segmentId":"..."} or {"type":"rules","include":[...],"exclude":[...]}. Email status does not matter. Each contact is checked when their app fetches its feed while the campaign is live. Filters take the operators listed on the `operator` property of the `FilterLeaf` schema.
      */
     #[JsonProperty('targetLists'), ArrayType(['string' => 'mixed'])]
     public ?array $targetLists;

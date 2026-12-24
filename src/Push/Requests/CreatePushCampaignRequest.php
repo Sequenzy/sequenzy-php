@@ -47,7 +47,7 @@ class CreatePushCampaignRequest extends JsonSerializableType
     public ?array $platforms;
 
     /**
-     * @var ?array<string, mixed> $targetLists Audience, same shape as campaign targetLists, for example {"type":"all"}, {"type":"lists","listIds":["..."]}, {"type":"segment","segmentId":"..."} or {"type":"rules","include":[...]}. Only contacts with an active push device receive the campaign.
+     * @var ?array<string, mixed> $targetLists Audience, same shape as campaign targetLists, for example {"type":"all"}, {"type":"lists","listIds":["..."]}, {"type":"segment","segmentId":"..."} or {"type":"rules","include":[...]}. Only contacts with an active push device receive the campaign. Filters take the operators listed on the `operator` property of the `FilterLeaf` schema.
      */
     #[JsonProperty('targetLists'), ArrayType(['string' => 'mixed'])]
     public ?array $targetLists;

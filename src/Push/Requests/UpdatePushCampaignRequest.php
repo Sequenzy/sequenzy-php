@@ -71,7 +71,7 @@ class UpdatePushCampaignRequest extends JsonSerializableType
     public ?int $sendTimeWindowHours;
 
     /**
-     * @var ?array<string, mixed> $targetLists Audience, same shape as campaign targetLists.
+     * @var ?array<string, mixed> $targetLists Audience, same shape as campaign targetLists. Filters take the operators listed on the `operator` property of the `FilterLeaf` schema.
      */
     #[JsonProperty('targetLists'), ArrayType(['string' => 'mixed'])]
     public ?array $targetLists;

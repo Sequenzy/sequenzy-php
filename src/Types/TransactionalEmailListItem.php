@@ -24,6 +24,12 @@ class TransactionalEmailListItem extends JsonSerializableType
     public ?TransactionalEmailListItemStats $stats;
 
     /**
+     * @var ?bool $statsUnavailable Present and true when delivery metrics could not be read. Every value in `stats` is then 0 because it is unknown, and the list is sorted by creation date whatever `sort` asked for. Retry later.
+     */
+    #[JsonProperty('statsUnavailable')]
+    public ?bool $statsUnavailable;
+
+    /**
      * @var ?string $subject
      */
     #[JsonProperty('subject')]
@@ -42,6 +48,7 @@ class TransactionalEmailListItem extends JsonSerializableType
      *   updatedAt?: ?DateTime,
      *   emailPreset?: ?value-of<EmailPreset>,
      *   stats?: ?TransactionalEmailListItemStats,
+     *   statsUnavailable?: ?bool,
      *   subject?: ?string,
      * } $values
      */
@@ -59,6 +66,7 @@ class TransactionalEmailListItem extends JsonSerializableType
         $this->updatedAt = $values['updatedAt'] ?? null;
         $this->emailPreset = $values['emailPreset'] ?? null;
         $this->stats = $values['stats'] ?? null;
+        $this->statsUnavailable = $values['statsUnavailable'] ?? null;
         $this->subject = $values['subject'] ?? null;
     }
 

@@ -19,6 +19,12 @@ class DetailedSubscriber extends JsonSerializableType
     public ?array $activity;
 
     /**
+     * @var ?bool $analyticsUnavailable Present and true when email analytics could not be read. `emailStats` is then null and `activity` is empty because they are unknown, not because the contact has no history. Retry later.
+     */
+    #[JsonProperty('analyticsUnavailable')]
+    public ?bool $analyticsUnavailable;
+
+    /**
      * @var ?SubscriberEmailStats $emailStats
      */
     #[JsonProperty('emailStats')]
@@ -61,6 +67,7 @@ class DetailedSubscriber extends JsonSerializableType
      *   unsubscribedAt?: ?DateTime,
      *   updatedAt?: ?DateTime,
      *   activity?: ?array<SubscriberActivityEvent>,
+     *   analyticsUnavailable?: ?bool,
      *   emailStats?: ?SubscriberEmailStats,
      *   lists?: ?array<SubscriberListMembership>,
      *   notes?: ?array<SubscriberNote>,
@@ -87,6 +94,7 @@ class DetailedSubscriber extends JsonSerializableType
         $this->unsubscribedAt = $values['unsubscribedAt'] ?? null;
         $this->updatedAt = $values['updatedAt'] ?? null;
         $this->activity = $values['activity'] ?? null;
+        $this->analyticsUnavailable = $values['analyticsUnavailable'] ?? null;
         $this->emailStats = $values['emailStats'] ?? null;
         $this->lists = $values['lists'] ?? null;
         $this->notes = $values['notes'] ?? null;
