@@ -11,5 +11,6 @@ enum ListCampaignsRequestStatus: string
     case Cancelled = "cancelled";
     case Paused = "paused";
     case WaitingApproval = "waiting_approval";
+    case WaitingReply = "waiting_reply";
     case Rejected = "rejected";
 }

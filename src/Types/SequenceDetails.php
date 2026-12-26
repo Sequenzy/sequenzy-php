@@ -61,6 +61,12 @@ class SequenceDetails extends JsonSerializableType
     public ?string $graphRevision;
 
     /**
+     * @var ?SequenceDetailsImportReview $importReview Contacts whose sequence email waits for a short Sequenzy review. Only emails of new accounts are reviewed.
+     */
+    #[JsonProperty('importReview')]
+    public ?SequenceDetailsImportReview $importReview;
+
+    /**
      * @var ?array<SequenceNode> $nodes
      */
     #[JsonProperty('nodes'), ArrayType([SequenceNode::class])]
@@ -127,6 +133,7 @@ class SequenceDetails extends JsonSerializableType
      *   enrichedCount?: ?float,
      *   enrichmentStatus?: ?value-of<SequenceDetailsEnrichmentStatus>,
      *   graphRevision?: ?string,
+     *   importReview?: ?SequenceDetailsImportReview,
      *   nodes?: ?array<SequenceNode>,
      *   stopCondition?: ?SequenceStopCondition,
      *   subscriberUpdateCount?: ?float,
@@ -182,6 +189,7 @@ class SequenceDetails extends JsonSerializableType
         $this->enrichedCount = $values['enrichedCount'] ?? null;
         $this->enrichmentStatus = $values['enrichmentStatus'] ?? null;
         $this->graphRevision = $values['graphRevision'] ?? null;
+        $this->importReview = $values['importReview'] ?? null;
         $this->nodes = $values['nodes'] ?? null;
         $this->stopCondition = $values['stopCondition'] ?? null;
         $this->subscriberUpdateCount = $values['subscriberUpdateCount'] ?? null;

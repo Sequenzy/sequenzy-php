@@ -119,7 +119,7 @@ trait CampaignSummary
     public ?string $rejectionCategory;
 
     /**
-     * @var ?string $rejectionComment Reviewer feedback when the campaign status is rejected. Stays null while a campaign is still in waiting_approval.
+     * @var ?string $rejectionComment Reviewer feedback when the campaign status is rejected. Stays null while a campaign is still in waiting_approval or waiting_reply.
      */
     #[JsonProperty('rejectionComment')]
     public ?string $rejectionComment;

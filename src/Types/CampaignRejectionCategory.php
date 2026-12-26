@@ -8,4 +8,5 @@ enum CampaignRejectionCategory: string
     case AudienceConsent = "audience_consent";
     case FixableContent = "fixable_content";
     case Other = "other";
+    case NoReply = "no_reply";
 }
