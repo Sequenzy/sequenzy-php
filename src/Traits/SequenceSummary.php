@@ -49,6 +49,7 @@ use Sequenzy\Core\Types\Date;
  * @property ?string $senderProfileId
  * @property ?SequenceSendingWindow $sendingWindow
  * @property ?bool $sendToNotSubscribed
+ * @property ?string $sequenceUnsubscribeRedirectUrl
  * @property ?bool $showSequenceUnsubscribeLink
  * @property ?value-of<SequenceStatus> $status
  * @property ?string $trigger
@@ -255,6 +256,12 @@ trait SequenceSummary
      */
     #[JsonProperty('sendToNotSubscribed')]
     public ?bool $sendToNotSubscribed;
+
+    /**
+     * @var ?string $sequenceUnsubscribeRedirectUrl Optional static HTTPS URL without credentials, up to 2048 characters. Redirects only after confirmed sequence-only cancellation. Defaults to null. Omit on update to preserve or pass null or blank to clear. Set sequenceUnsubscribePlacement on footer blocks to inline (default) or above.
+     */
+    #[JsonProperty('sequenceUnsubscribeRedirectUrl')]
+    public ?string $sequenceUnsubscribeRedirectUrl;
 
     /**
      * @var ?bool $showSequenceUnsubscribeLink Whether footers of emails sent by this sequence include a separate "Unsubscribe from this sequence" link alongside the default unsubscribe link.

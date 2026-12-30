@@ -58,7 +58,7 @@ class ConversationSummary extends JsonSerializableType
     public ?int $messageCount;
 
     /**
-     * @var ?string $recipientAddress Inbox address the conversation started at, such as admin@acme.com. Null for replies to your emails.
+     * @var ?string $recipientAddress Inbox address the conversation started at, such as admin@acme.com. Null for replies to your emails, unless the reply went to an inbox you created.
      */
     #[JsonProperty('recipientAddress')]
     public ?string $recipientAddress;

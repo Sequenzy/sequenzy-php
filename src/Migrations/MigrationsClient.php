@@ -16,6 +16,8 @@ use Psr\Http\Client\ClientExceptionInterface;
 use Sequenzy\Migrations\Types\CancelMigrationsResponse;
 use Sequenzy\Migrations\Requests\ConnectSourceMigrationsRequest;
 use Sequenzy\Migrations\Types\ConnectSourceMigrationsResponse;
+use Sequenzy\Migrations\Requests\DiscoverMarketoMigrationsRequest;
+use Sequenzy\Migrations\Types\DiscoverMarketoMigrationsResponse;
 use Sequenzy\Migrations\Types\DiscoverSourceMigrationsResponse;
 use Sequenzy\Migrations\Types\GetAgentPackageMigrationsResponse;
 use Sequenzy\Migrations\Types\GetRunMigrationsResponse;
@@ -237,6 +239,64 @@ class MigrationsClient
     }
 
     /**
+     * Requires integrations:manage and a verified account in the selected workspace. Saves an encrypted connection and queues a read-only scan of visible static lists, people, consent, fields, emails and Smart Campaigns. Each request creates a run. Check the existing run before retrying an uncertain request. Review the inventory and issues before approving and starting.
+     *
+     * Example:
+     * ```php
+     * $client->migrations->discoverMarketo(
+     *     new DiscoverMarketoMigrationsRequest([
+     *         'credential' => 'credential',
+     *     ]),
+     * );
+     * ```
+     *
+     * @param DiscoverMarketoMigrationsRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?DiscoverMarketoMigrationsResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function discoverMarketo(DiscoverMarketoMigrationsRequest $request, ?array $options = null): ?DiscoverMarketoMigrationsResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "migrations/marketo",
+                    method: HttpMethod::POST,
+                    body: $request,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return DiscoverMarketoMigrationsResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
      * Queues provider discovery for a migration run.
      *
      * Example:
@@ -347,7 +407,7 @@ class MigrationsClient
     }
 
     /**
-     * Returns provider-neutral migration status, discovery, plan, progress, and report.
+     * Returns provider-neutral migration status, discovery, plan, progress, report and updatedAt. Use updatedAt as reviewedAt when approving or starting a Marketo run. While a run imports, progress.source (when the provider reports it, Klaviyo today) has step, stepLabel, profilesRead, profilesEstimate (lower bound or null), groupsDone, groupsTotal, contentDone, contentTotal, completedResourceIds and updatedAt.
      *
      * Example:
      * ```php

@@ -9437,7 +9437,7 @@ $client->campaigns->update(
 <dl>
 <dd>
 
-**$bccEmails:** `?array` — Addresses BCC'd on every recipient's email for this campaign. Send an empty array or null to clear them.
+**$bccEmails:** `?array` — Addresses BCC'd on every recipient's email for this campaign. The 254-character limit applies after trimming each address. Send an empty array or null to clear them.
     
 </dd>
 </dl>
@@ -9461,7 +9461,7 @@ $client->campaigns->update(
 <dl>
 <dd>
 
-**$ccEmails:** `?array` — Addresses CC'd on every recipient's email for this campaign. Send an empty array or null to clear them.
+**$ccEmails:** `?array` — Addresses CC'd on every recipient's email for this campaign. The 254-character limit applies after trimming each address. Send an empty array or null to clear them.
     
 </dd>
 </dl>
@@ -10719,6 +10719,128 @@ $client->conversations->bulkUpdateStatus(
 </dl>
 </details>
 
+<details><summary><code>$client-&gt;conversations-&gt;createInbox($request) -> ?CreateInboxResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Creates an address that receives email. On a verified receiving domain it is name@domain, and repeating the request returns the same inbox with created false. On inbound.sequenzy.com it gets a random ending and every request creates a new address.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->conversations->createInbox(
+    new CreateInboxRequest([
+        'name' => 'hotel',
+    ]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$domain:** `?string` — One of the domains from List inboxes. Defaults to the oldest verified receiving domain, else inbound.sequenzy.com.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$name:** `string` — Name before the @.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;conversations-&gt;deleteInbox($inbox) -> ?DeleteInboxResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Deletes an inbox. New mail to its address is dropped; conversations already received stay.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->conversations->deleteInbox(
+    'inbox',
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$inbox:** `string` — Inbox ID or URL-encoded address.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>$client-&gt;conversations-&gt;forwardMessage($conversationId, $messageId, $request) -> ?ForwardMessageConversationsResponse</code></summary>
 <dl>
 <dd>
@@ -10992,6 +11114,45 @@ $client->conversations->list(
 
 **$unread:** `?string` — Pass "true" to only return conversations with unread messages.
     
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;conversations-&gt;listInboxes() -> ?ListInboxesResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Lists the inboxes the company created to receive email and the domains a new one can use, default first. Use an inbox address as the recipient filter of List conversations.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->conversations->listInboxes();
+```
 </dd>
 </dl>
 </dd>
@@ -16539,7 +16700,7 @@ $client->integrations->connect(
 <dl>
 <dd>
 
-Disconnects Lemon Squeezy or SparkLoop locally before removing its managed webhook. Manual webhooks remain under your control. Requires integrations:manage; personal keys require owner or admin access. A cleanupWarning means ingestion is stopped but provider cleanup failed. For Lemon Squeezy, repeat this request to retry cleanup, including when the integration is already inactive. SparkLoop clears its stored credentials, so delete a leftover webhook in SparkLoop. Other providers require the dashboard. Existing subscribers and history are retained. No request body is required.
+Stops Salesforce sync locally before revoking OAuth access, or disconnects Lemon Squeezy or SparkLoop before removing its managed webhook. On a Salesforce cleanup warning revoke access in Salesforce. Manual webhooks remain under your control. Requires integrations:manage; personal keys require owner or admin access. A cleanupWarning means ingestion is stopped but provider cleanup failed. For Lemon Squeezy, repeat this request to retry cleanup, including when the integration is already inactive. SparkLoop clears its stored credentials, so delete a leftover webhook in SparkLoop. Other providers require the dashboard. Existing subscribers and history are retained. No request body is required.
 </dd>
 </dl>
 </dd>
@@ -16571,7 +16732,7 @@ $client->integrations->disconnect(
 <dl>
 <dd>
 
-**$id:** `string` — Lemon Squeezy or SparkLoop integration ID.
+**$id:** `string` — Salesforce, Lemon Squeezy or SparkLoop integration ID.
     
 </dd>
 </dl>
@@ -16740,6 +16901,71 @@ $client->integrations->getPixel(
 <dd>
 
 **$id:** `string` — Shopify integration ID.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;integrations-&gt;getSalesforceSettings($id, $request) -> ?SalesforceSettings</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Read sync settings, progress and optional Campaigns after dashboard authorization. Requires integrations:manage.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->integrations->getSalesforceSettings(
+    'id',
+    new GetSalesforceSettingsRequest([]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$id:** `string` — Salesforce integration ID.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$catalog:** `?bool` — Include up to 2,000 recently modified visible Salesforce Campaigns and available Lead and Contact checkboxes.
     
 </dd>
 </dl>
@@ -17221,6 +17447,85 @@ $client->integrations->updateAttioSettings(
 <dd>
 
 **$tagMap:** `?array` — Sequenzy to Attio. Complete Sequenzy tag name to Attio list UUID or api slug map. Tag names are normalized (lowercase, spaces become dashes), at most 255 characters.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;integrations-&gt;updateSalesforceSettings($id, $request) -> ?SalesforceSettings</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Replace all settings with the latest revision. Enabling queues a new import with opt-out and field writes. Omitted switches turn off and omitted mappings clear. Requires integrations:manage.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->integrations->updateSalesforceSettings(
+    'id',
+    new UpdateSalesforceSettingsRequest([
+        'config' => new SalesforceConfig([
+            'enabled' => true,
+            'scope' => SalesforceConfigScope::Leads->value,
+        ]),
+        'revision' => 'revision',
+    ]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$id:** `string` — Salesforce integration ID.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$config:** `SalesforceConfig` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$revision:** `string` — Latest revision from getSalesforceSettings. Read again before retrying an uncertain write.
     
 </dd>
 </dl>
@@ -19315,7 +19620,15 @@ $client->migrations->approvePlan(
 <dl>
 <dd>
 
-**$resourceOptions:** `?array` 
+**$resourceOptions:** `?array` — For Marketo, use selectedIds arrays of previewed child IDs keyed only by selected groups. Omit to select all previewed children. Include every list and field used by your automations. People always includes suppressions.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$reviewedAt:** `?DateTime` — Required for Marketo. Use updatedAt of the reviewed run. Refresh and review again on mismatch. Starting with reviewedAt requires an approved plan or explicit resourceIds.
     
 </dd>
 </dl>
@@ -19447,7 +19760,7 @@ $client->migrations->connectSource(
 <dl>
 <dd>
 
-**$provider:** `string` — Provider adapter ID. Supported values include `active-campaign`, `brevo`, `constant-contact`, `customer-io`, `drip`, `hubspot`, `kit`, `klaviyo`, `loops`, `mailchimp`, `mailerlite`, `mailjet`, `omnisend`, `resend`, and `sendgrid`.
+**$provider:** `string` — Provider adapter ID. Supported values include `active-campaign`, `brevo`, `constant-contact`, `customer-io`, `drip`, `hubspot`, `kit`, `klaviyo`, `loops`, `mailchimp`, `mailerlite`, `mailjet`, `marketo`, `omnisend`, `resend`, and `sendgrid`.
     
 </dd>
 </dl>
@@ -19456,6 +19769,64 @@ $client->migrations->connectSource(
 <dd>
 
 **$providerLabel:** `?string` — Optional display label for manual providers.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;migrations-&gt;discoverMarketo($request) -> ?DiscoverMarketoMigrationsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Requires integrations:manage and a verified account in the selected workspace. Saves an encrypted connection and queues a read-only scan of visible static lists, people, consent, fields, emails and Smart Campaigns. Each request creates a run. Check the existing run before retrying an uncertain request. Review the inventory and issues before approving and starting.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->migrations->discoverMarketo(
+    new DiscoverMarketoMigrationsRequest([
+        'credential' => 'credential',
+    ]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$credential:** `string` — MUNCHKIN_ID|CLIENT_ID|CLIENT_SECRET with optional |WORKSPACE_ID,WORKSPACE_ID suffix for Email Designer. Omit the suffix for classic only.
     
 </dd>
 </dl>
@@ -19591,7 +19962,7 @@ $client->migrations->getAgentPackage(
 <dl>
 <dd>
 
-Returns provider-neutral migration status, discovery, plan, progress, and report.
+Returns provider-neutral migration status, discovery, plan, progress, report and updatedAt. Use updatedAt as reviewedAt when approving or starting a Marketo run. While a run imports, progress.source (when the provider reports it, Klaviyo today) has step, stepLabel, profilesRead, profilesEstimate (lower bound or null), groupsDone, groupsTotal, contentDone, contentTotal, completedResourceIds and updatedAt.
 </dd>
 </dl>
 </dd>
@@ -19696,7 +20067,15 @@ $client->migrations->start(
 <dl>
 <dd>
 
-**$resourceOptions:** `?array` 
+**$resourceOptions:** `?array` — For Marketo, use selectedIds arrays of previewed child IDs keyed only by selected groups. Omit to select all previewed children. Include every list and field used by your automations. People always includes suppressions.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$reviewedAt:** `?DateTime` — Required for Marketo. Use updatedAt of the reviewed run. Refresh and review again on mismatch. Starting with reviewedAt requires an approved plan or explicit resourceIds.
     
 </dd>
 </dl>
@@ -25856,6 +26235,14 @@ $client->sequences->create(
 <dl>
 <dd>
 
+**$sequenceUnsubscribeRedirectUrl:** `?string` — Optional static HTTPS URL without credentials, up to 2048 characters. Redirects only after confirmed sequence-only cancellation. Defaults to null. Omit on update to preserve or pass null or blank to clear. Set sequenceUnsubscribePlacement on footer blocks to inline (default) or above.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **$showSequenceUnsubscribeLink:** `?bool` — Include a separate "Unsubscribe from this sequence" link alongside the default unsubscribe link in footers of emails sent by this sequence (default `false`).
     
 </dd>
@@ -31093,6 +31480,14 @@ $client->sequences->update(
 <dl>
 <dd>
 
+**$sequenceUnsubscribeRedirectUrl:** `?string` — Optional static HTTPS URL without credentials, up to 2048 characters. Redirects only after confirmed sequence-only cancellation. Defaults to null. Omit on update to preserve or pass null or blank to clear. Set sequenceUnsubscribePlacement on footer blocks to inline (default) or above.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **$showSequenceUnsubscribeLink:** `?bool` — Include a separate "Unsubscribe from this sequence" link alongside the default unsubscribe link in footers of emails sent by this sequence (default `false`).
     
 </dd>
@@ -33260,6 +33655,101 @@ $client->subscribers->getImport(
 </dl>
 </details>
 
+<details><summary><code>$client-&gt;subscribers-&gt;getLeadScore($id) -> ?GetLeadScoreResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Read the current score and up to 25 recent changes, newest first. Requires subscribers:read.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->subscribers->getLeadScore(
+    'id',
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$id:** `string` — Subscriber ID in this workspace.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;subscribers-&gt;getLeadScoring() -> ?GetLeadScoringResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Read the workspace model and revision. Requires subscribers:read and sequences:read.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->subscribers->getLeadScoring();
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>$client-&gt;subscribers-&gt;getOperation($id) -> ?SubscriberOperationResponse</code></summary>
 <dl>
 <dd>
@@ -33604,6 +34094,101 @@ $client->subscribers->listAttributes(
 <dd>
 
 **$includeNested:** `?string` — Also list nested paths such as profile.tier. Must be true or false. Defaults to false.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;subscribers-&gt;listLeadDestinations() -> ?ListLeadDestinationsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Find verified workspace members and active manual sequences. Requires team:read and sequences:read.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->subscribers->listLeadDestinations();
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;subscribers-&gt;listLeadScoreChanges($request) -> ?ListLeadScoreChangesResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Read up to 100 changes in increasing cursor order. Requires subscribers:read.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->subscribers->listLeadScoreChanges(
+    new ListLeadScoreChangesRequest([]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$after:** `?int` — Exclusive workspace cursor. Start at zero.
     
 </dd>
 </dl>
@@ -34396,6 +34981,87 @@ $client->subscribers->updateByExternalIdPath(
 <dd>
 
 **$timezone:** `?string` — IANA timezone identifier (e.g. America/New_York) used for recipient-local campaign delivery. Invalid values fail with a 400 validation error; null clears the stored value.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;subscribers-&gt;updateLeadScoring($request) -> ?UpdateLeadScoringResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Replace the complete scoring model. Requires companies:manage, subscribers:read, sequences:enroll and automations:trigger, a verified account and workspace management access.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->subscribers->updateLeadScoring(
+    new UpdateLeadScoringRequest([
+        'config' => new LeadScoringConfig([
+            'enabled' => true,
+            'rules' => [
+                LeadScoringConfigRulesItem::event(new LeadScoringConfigRulesItemEvent([
+                    'name' => 'name',
+                    'points' => 1,
+                ])),
+            ],
+            'thresholds' => [
+                new LeadScoringConfigThresholdsItem([
+                    'name' => 'name',
+                    'score' => 1,
+                ]),
+            ],
+        ]),
+        'revision' => 1,
+    ]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$config:** `LeadScoringConfig` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$revision:** `int` 
     
 </dd>
 </dl>
@@ -35596,7 +36262,7 @@ $client->team->invite(
 <dl>
 <dd>
 
-**$email:** `string` — Email address to invite.
+**$email:** `string` — Email address to invite. The 254-character limit applies after trimming surrounding whitespace.
     
 </dd>
 </dl>
@@ -37346,6 +38012,22 @@ $client->trackingSettings->update(
 <dl>
 <dd>
 
+**$blockedSignupCountries:** `?array` — Two-letter ISO country codes blocked for public signup and marketing email. Unknown locations pass. Defaults to empty. Replace the list or send [] to clear.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$blockedSignupDomains:** `?array` — Domains and their subdomains blocked for public signup and marketing email. Defaults to empty. Replace the list or send [] to clear.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **$clickTrackingEnabled:** `?bool` — Whether to rewrite links through the click-tracking redirect.
     
 </dd>
@@ -38039,6 +38721,7 @@ If both a canonical field and its alias are provided, `slug` must match `templat
 
 **Recipients:**
 - `to` can be a single email or an array of up to 50 emails
+- Each `to`, `cc`, or `bcc` address must be valid and at most 254 characters, with at most 64 before `@`. An invalid address returns 400 before any email is queued. Correct it before retrying.
 - Duplicate emails are automatically deduplicated
 - Marketing mode requires exactly one `to` recipient and does not support `cc` or `bcc`
 
@@ -38159,7 +38842,8 @@ Maximum 10 attachments and 15MB total per email.
 **$from:** `?string` 
 
 Custom from address. Format: "Name <email>" or just "email".
-The domain must be verified for your account. By default, if not verified, this field is silently ignored; set `strictFrom: true` to reject with 400 instead.
+Use a valid address of up to 254 characters (up to 64 before `@`) and a display name of up to 255 characters.
+If either is invalid or the domain is unverified, Sequenzy uses the template or default sender. Set `strictFrom: true` to reject with 400 instead.
 When the address exactly matches an existing sender identity (the display name disambiguates if
 several identities share the address), that identity - including its sending route - is used for
 the send; otherwise the template or company-default identity is kept and this field only changes

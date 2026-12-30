@@ -17,7 +17,7 @@ class UpdateCampaignsRequest extends JsonSerializableType
     public ?array $attachments;
 
     /**
-     * @var ?array<string> $bccEmails Addresses BCC'd on every recipient's email for this campaign. Send an empty array or null to clear them.
+     * @var ?array<string> $bccEmails Addresses BCC'd on every recipient's email for this campaign. The 254-character limit applies after trimming each address. Send an empty array or null to clear them.
      */
     #[JsonProperty('bccEmails'), ArrayType(['string'])]
     public ?array $bccEmails;
@@ -35,7 +35,7 @@ class UpdateCampaignsRequest extends JsonSerializableType
     public ?array $campaignData;
 
     /**
-     * @var ?array<string> $ccEmails Addresses CC'd on every recipient's email for this campaign. Send an empty array or null to clear them.
+     * @var ?array<string> $ccEmails Addresses CC'd on every recipient's email for this campaign. The 254-character limit applies after trimming each address. Send an empty array or null to clear them.
      */
     #[JsonProperty('ccEmails'), ArrayType(['string'])]
     public ?array $ccEmails;

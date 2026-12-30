@@ -6,12 +6,12 @@ use Sequenzy\Core\Json\JsonSerializableType;
 use Sequenzy\Core\Json\JsonProperty;
 
 /**
- * Contacts whose sequence email waits for a short Sequenzy review. Only emails of new accounts are reviewed.
+ * Contacts waiting at a sequence email on a new account. Individual signups can continue while imported contacts wait for review.
  */
 class SequenceDetailsImportReview extends JsonSerializableType
 {
     /**
-     * @var int $declined The email was not approved. Changing the email starts a new review.
+     * @var int $declined This version of the email was rejected for everyone, including individual signups. Changing it lets eligible contacts continue and may start another review.
      */
     #[JsonProperty('declined')]
     public int $declined;

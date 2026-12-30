@@ -15,7 +15,7 @@ class InviteTeamRequest extends JsonSerializableType
     public ?bool $canManageBilling;
 
     /**
-     * @var string $email Email address to invite.
+     * @var string $email Email address to invite. The 254-character limit applies after trimming surrounding whitespace.
      */
     #[JsonProperty('email')]
     public string $email;

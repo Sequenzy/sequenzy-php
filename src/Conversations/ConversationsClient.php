@@ -15,12 +15,16 @@ use JsonException;
 use Psr\Http\Client\ClientExceptionInterface;
 use Sequenzy\Conversations\Requests\BulkUpdateStatusConversationsRequest;
 use Sequenzy\Conversations\Types\BulkUpdateStatusConversationsResponse;
+use Sequenzy\Conversations\Requests\CreateInboxRequest;
+use Sequenzy\Conversations\Types\CreateInboxResponse;
+use Sequenzy\Conversations\Types\DeleteInboxResponse;
 use Sequenzy\Conversations\Requests\ForwardMessageConversationsRequest;
 use Sequenzy\Conversations\Types\ForwardMessageConversationsResponse;
 use Sequenzy\Conversations\Types\GetConversationsResponse;
 use Sequenzy\Conversations\Types\GetInboxAddressResponse;
 use Sequenzy\Conversations\Requests\ListConversationsRequest;
 use Sequenzy\Conversations\Types\ListConversationsResponse;
+use Sequenzy\Conversations\Types\ListInboxesResponse;
 use Sequenzy\Conversations\Types\ListRecipientsConversationsResponse;
 use Sequenzy\Conversations\Types\MarkReadConversationsResponse;
 use Sequenzy\Conversations\Types\MarkUnreadConversationsResponse;
@@ -176,6 +180,119 @@ class ConversationsClient
                     return null;
                 }
                 return BulkUpdateStatusConversationsResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Creates an address that receives email. On a verified receiving domain it is name@domain, and repeating the request returns the same inbox with created false. On inbound.sequenzy.com it gets a random ending and every request creates a new address.
+     *
+     * Example:
+     * ```php
+     * $client->conversations->createInbox(
+     *     new CreateInboxRequest([
+     *         'name' => 'hotel',
+     *     ]),
+     * );
+     * ```
+     *
+     * @param CreateInboxRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?CreateInboxResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function createInbox(CreateInboxRequest $request, ?array $options = null): ?CreateInboxResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "conversations/inboxes",
+                    method: HttpMethod::POST,
+                    body: $request,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return CreateInboxResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Deletes an inbox. New mail to its address is dropped; conversations already received stay.
+     *
+     * Example:
+     * ```php
+     * $client->conversations->deleteInbox(
+     *     'inbox',
+     * );
+     * ```
+     *
+     * @param string $inbox Inbox ID or URL-encoded address.
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?DeleteInboxResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function deleteInbox(string $inbox, ?array $options = null): ?DeleteInboxResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "conversations/inboxes/{$inbox}",
+                    method: HttpMethod::DELETE,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return DeleteInboxResponse::fromJson($json);
             }
         } catch (JsonException $e) {
             throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
@@ -423,6 +540,58 @@ class ConversationsClient
                     return null;
                 }
                 return ListConversationsResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Lists the inboxes the company created to receive email and the domains a new one can use, default first. Use an inbox address as the recipient filter of List conversations.
+     *
+     * Example:
+     * ```php
+     * $client->conversations->listInboxes();
+     * ```
+     *
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?ListInboxesResponse
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function listInboxes(?array $options = null): ?ListInboxesResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "conversations/inboxes",
+                    method: HttpMethod::GET,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return ListInboxesResponse::fromJson($json);
             }
         } catch (JsonException $e) {
             throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);

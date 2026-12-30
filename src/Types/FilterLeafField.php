@@ -5,6 +5,7 @@ namespace Sequenzy\Types;
 enum FilterLeafField: string
 {
     case Status = "status";
+    case LeadScore = "leadScore";
     case Phone = "phone";
     case PhoneCountry = "phoneCountry";
     case SmsStatus = "smsStatus";

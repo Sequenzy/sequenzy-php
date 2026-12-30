@@ -280,6 +280,12 @@ class SequenceCreateRequest extends JsonSerializableType
     public ?bool $sendToNotSubscribed;
 
     /**
+     * @var ?string $sequenceUnsubscribeRedirectUrl Optional static HTTPS URL without credentials, up to 2048 characters. Redirects only after confirmed sequence-only cancellation. Defaults to null. Omit on update to preserve or pass null or blank to clear. Set sequenceUnsubscribePlacement on footer blocks to inline (default) or above.
+     */
+    #[JsonProperty('sequenceUnsubscribeRedirectUrl')]
+    public ?string $sequenceUnsubscribeRedirectUrl;
+
+    /**
      * @var ?bool $showSequenceUnsubscribeLink Include a separate "Unsubscribe from this sequence" link alongside the default unsubscribe link in footers of emails sent by this sequence (default `false`).
      */
     #[JsonProperty('showSequenceUnsubscribeLink')]
@@ -385,6 +391,7 @@ class SequenceCreateRequest extends JsonSerializableType
      *   senderProfileId?: ?string,
      *   sendingWindow?: ?SequenceSendingWindow,
      *   sendToNotSubscribed?: ?bool,
+     *   sequenceUnsubscribeRedirectUrl?: ?string,
      *   showSequenceUnsubscribeLink?: ?bool,
      *   steps?: ?array<SequenceStepInput>,
      *   stopCondition?: ?SequenceStopCondition,
@@ -439,6 +446,7 @@ class SequenceCreateRequest extends JsonSerializableType
         $this->senderProfileId = $values['senderProfileId'] ?? null;
         $this->sendingWindow = $values['sendingWindow'] ?? null;
         $this->sendToNotSubscribed = $values['sendToNotSubscribed'] ?? null;
+        $this->sequenceUnsubscribeRedirectUrl = $values['sequenceUnsubscribeRedirectUrl'] ?? null;
         $this->showSequenceUnsubscribeLink = $values['showSequenceUnsubscribeLink'] ?? null;
         $this->steps = $values['steps'] ?? null;
         $this->stopCondition = $values['stopCondition'] ?? null;

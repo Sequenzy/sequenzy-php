@@ -14,7 +14,7 @@ class ConnectSourceMigrationsRequest extends JsonSerializableType
     public string $credential;
 
     /**
-     * @var string $provider Provider adapter ID. Supported values include `active-campaign`, `brevo`, `constant-contact`, `customer-io`, `drip`, `hubspot`, `kit`, `klaviyo`, `loops`, `mailchimp`, `mailerlite`, `mailjet`, `omnisend`, `resend`, and `sendgrid`.
+     * @var string $provider Provider adapter ID. Supported values include `active-campaign`, `brevo`, `constant-contact`, `customer-io`, `drip`, `hubspot`, `kit`, `klaviyo`, `loops`, `mailchimp`, `mailerlite`, `mailjet`, `marketo`, `omnisend`, `resend`, and `sendgrid`.
      */
     #[JsonProperty('provider')]
     public string $provider;

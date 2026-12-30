@@ -4,12 +4,25 @@ namespace Sequenzy\Types;
 
 use Sequenzy\Core\Json\JsonSerializableType;
 use Sequenzy\Core\Json\JsonProperty;
+use Sequenzy\Core\Types\ArrayType;
 
 /**
  * Signup consent settings, as opposed to engagement measurement.
  */
 class TrackingSettingsConsent extends JsonSerializableType
 {
+    /**
+     * @var ?array<string> $blockedSignupCountries Two-letter ISO country codes blocked for public signup and marketing email. Unknown locations pass. Defaults to empty. Replace the list or send [] to clear.
+     */
+    #[JsonProperty('blockedSignupCountries'), ArrayType(['string'])]
+    public ?array $blockedSignupCountries;
+
+    /**
+     * @var ?array<string> $blockedSignupDomains Domains and their subdomains blocked for public signup and marketing email. Defaults to empty. Replace the list or send [] to clear.
+     */
+    #[JsonProperty('blockedSignupDomains'), ArrayType(['string'])]
+    public ?array $blockedSignupDomains;
+
     /**
      * @var ?string $doubleOptInEmailId Confirmation email sent to pending contacts. Null when double opt-in has never been enabled; enabling it provisions one automatically.
      */
@@ -30,6 +43,8 @@ class TrackingSettingsConsent extends JsonSerializableType
 
     /**
      * @param array{
+     *   blockedSignupCountries?: ?array<string>,
+     *   blockedSignupDomains?: ?array<string>,
      *   doubleOptInEmailId?: ?string,
      *   doubleOptInEnabled?: ?bool,
      *   doubleOptInRedirectUrl?: ?string,
@@ -38,6 +53,8 @@ class TrackingSettingsConsent extends JsonSerializableType
     public function __construct(
         array $values = [],
     ) {
+        $this->blockedSignupCountries = $values['blockedSignupCountries'] ?? null;
+        $this->blockedSignupDomains = $values['blockedSignupDomains'] ?? null;
         $this->doubleOptInEmailId = $values['doubleOptInEmailId'] ?? null;
         $this->doubleOptInEnabled = $values['doubleOptInEnabled'] ?? null;
         $this->doubleOptInRedirectUrl = $values['doubleOptInRedirectUrl'] ?? null;

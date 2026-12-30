@@ -18,6 +18,8 @@ use Sequenzy\Integrations\Types\DisconnectIntegrationsResponse;
 use Sequenzy\Types\IntegrationDetail;
 use Sequenzy\Types\IntegrationAttioMapping;
 use Sequenzy\Types\IntegrationPixelState;
+use Sequenzy\Integrations\Requests\GetSalesforceSettingsRequest;
+use Sequenzy\Types\SalesforceSettings;
 use Sequenzy\Integrations\Requests\ListIntegrationsRequest;
 use Sequenzy\Integrations\Types\ListIntegrationsResponse;
 use Sequenzy\Integrations\Requests\ListActivityIntegrationsRequest;
@@ -29,6 +31,7 @@ use Sequenzy\Integrations\Types\SyncIntegrationsResponse;
 use Sequenzy\Integrations\Requests\UpdateAmplitudeSettingsRequest;
 use Sequenzy\Integrations\Types\UpdateAmplitudeSettingsResponse;
 use Sequenzy\Integrations\Requests\UpdateAttioSettingsRequest;
+use Sequenzy\Integrations\Requests\UpdateSalesforceSettingsRequest;
 use Sequenzy\Integrations\Requests\UpdateSyncIntegrationsRequest;
 use Sequenzy\Integrations\Types\UpdateSyncIntegrationsResponse;
 
@@ -182,7 +185,7 @@ class IntegrationsClient
     }
 
     /**
-     * Disconnects Lemon Squeezy or SparkLoop locally before removing its managed webhook. Manual webhooks remain under your control. Requires integrations:manage; personal keys require owner or admin access. A cleanupWarning means ingestion is stopped but provider cleanup failed. For Lemon Squeezy, repeat this request to retry cleanup, including when the integration is already inactive. SparkLoop clears its stored credentials, so delete a leftover webhook in SparkLoop. Other providers require the dashboard. Existing subscribers and history are retained. No request body is required.
+     * Stops Salesforce sync locally before revoking OAuth access, or disconnects Lemon Squeezy or SparkLoop before removing its managed webhook. On a Salesforce cleanup warning revoke access in Salesforce. Manual webhooks remain under your control. Requires integrations:manage; personal keys require owner or admin access. A cleanupWarning means ingestion is stopped but provider cleanup failed. For Lemon Squeezy, repeat this request to retry cleanup, including when the integration is already inactive. SparkLoop clears its stored credentials, so delete a leftover webhook in SparkLoop. Other providers require the dashboard. Existing subscribers and history are retained. No request body is required.
      *
      * Example:
      * ```php
@@ -191,7 +194,7 @@ class IntegrationsClient
      * );
      * ```
      *
-     * @param string $id Lemon Squeezy or SparkLoop integration ID.
+     * @param string $id Salesforce, Lemon Squeezy or SparkLoop integration ID.
      * @param ?array{
      *   baseUrl?: string,
      *   maxRetries?: int,
@@ -388,6 +391,68 @@ class IntegrationsClient
                     return null;
                 }
                 return IntegrationPixelState::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Read sync settings, progress and optional Campaigns after dashboard authorization. Requires integrations:manage.
+     *
+     * Example:
+     * ```php
+     * $client->integrations->getSalesforceSettings(
+     *     'id',
+     *     new GetSalesforceSettingsRequest([]),
+     * );
+     * ```
+     *
+     * @param string $id Salesforce integration ID.
+     * @param GetSalesforceSettingsRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?SalesforceSettings
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function getSalesforceSettings(string $id, GetSalesforceSettingsRequest $request = new GetSalesforceSettingsRequest(), ?array $options = null): ?SalesforceSettings
+    {
+        $options = array_merge($this->options, $options ?? []);
+        $query = [];
+        if ($request->catalog != null) {
+            $query['catalog'] = $request->catalog;
+        }
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "integrations/{$id}/salesforce",
+                    method: HttpMethod::GET,
+                    query: $query,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return SalesforceSettings::fromJson($json);
             }
         } catch (JsonException $e) {
             throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
@@ -803,6 +868,70 @@ class IntegrationsClient
                     return null;
                 }
                 return IntegrationAttioMapping::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new SequenzyException(message: $e->getMessage(), previous: $e);
+        }
+        throw new SequenzyApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Replace all settings with the latest revision. Enabling queues a new import with opt-out and field writes. Omitted switches turn off and omitted mappings clear. Requires integrations:manage.
+     *
+     * Example:
+     * ```php
+     * $client->integrations->updateSalesforceSettings(
+     *     'id',
+     *     new UpdateSalesforceSettingsRequest([
+     *         'config' => new SalesforceConfig([
+     *             'enabled' => true,
+     *             'scope' => SalesforceConfigScope::Leads->value,
+     *         ]),
+     *         'revision' => 'revision',
+     *     ]),
+     * );
+     * ```
+     *
+     * @param string $id Salesforce integration ID.
+     * @param UpdateSalesforceSettingsRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?SalesforceSettings
+     * @throws SequenzyException
+     * @throws SequenzyApiException
+     */
+    public function updateSalesforceSettings(string $id, UpdateSalesforceSettingsRequest $request, ?array $options = null): ?SalesforceSettings
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "integrations/{$id}/salesforce",
+                    method: HttpMethod::PATCH,
+                    body: $request,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return SalesforceSettings::fromJson($json);
             }
         } catch (JsonException $e) {
             throw new SequenzyException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);

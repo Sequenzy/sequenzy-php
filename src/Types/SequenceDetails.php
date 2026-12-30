@@ -61,7 +61,7 @@ class SequenceDetails extends JsonSerializableType
     public ?string $graphRevision;
 
     /**
-     * @var ?SequenceDetailsImportReview $importReview Contacts whose sequence email waits for a short Sequenzy review. Only emails of new accounts are reviewed.
+     * @var ?SequenceDetailsImportReview $importReview Contacts waiting at a sequence email on a new account. Individual signups can continue while imported contacts wait for review.
      */
     #[JsonProperty('importReview')]
     public ?SequenceDetailsImportReview $importReview;
@@ -119,6 +119,7 @@ class SequenceDetails extends JsonSerializableType
      *   senderProfileId?: ?string,
      *   sendingWindow?: ?SequenceSendingWindow,
      *   sendToNotSubscribed?: ?bool,
+     *   sequenceUnsubscribeRedirectUrl?: ?string,
      *   showSequenceUnsubscribeLink?: ?bool,
      *   status?: ?value-of<SequenceStatus>,
      *   trigger?: ?string,
@@ -175,6 +176,7 @@ class SequenceDetails extends JsonSerializableType
         $this->senderProfileId = $values['senderProfileId'] ?? null;
         $this->sendingWindow = $values['sendingWindow'] ?? null;
         $this->sendToNotSubscribed = $values['sendToNotSubscribed'] ?? null;
+        $this->sequenceUnsubscribeRedirectUrl = $values['sequenceUnsubscribeRedirectUrl'] ?? null;
         $this->showSequenceUnsubscribeLink = $values['showSequenceUnsubscribeLink'] ?? null;
         $this->status = $values['status'] ?? null;
         $this->trigger = $values['trigger'] ?? null;

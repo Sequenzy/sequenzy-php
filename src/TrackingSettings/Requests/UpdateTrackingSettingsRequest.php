@@ -5,6 +5,7 @@ namespace Sequenzy\TrackingSettings\Requests;
 use Sequenzy\Core\Json\JsonSerializableType;
 use Sequenzy\Core\Json\JsonProperty;
 use Sequenzy\TrackingSettings\Types\UpdateTrackingSettingsRequestAutoUtmSettings;
+use Sequenzy\Core\Types\ArrayType;
 
 class UpdateTrackingSettingsRequest extends JsonSerializableType
 {
@@ -19,6 +20,18 @@ class UpdateTrackingSettingsRequest extends JsonSerializableType
      */
     #[JsonProperty('autoUtmSettings')]
     public ?UpdateTrackingSettingsRequestAutoUtmSettings $autoUtmSettings;
+
+    /**
+     * @var ?array<string> $blockedSignupCountries Two-letter ISO country codes blocked for public signup and marketing email. Unknown locations pass. Defaults to empty. Replace the list or send [] to clear.
+     */
+    #[JsonProperty('blockedSignupCountries'), ArrayType(['string'])]
+    public ?array $blockedSignupCountries;
+
+    /**
+     * @var ?array<string> $blockedSignupDomains Domains and their subdomains blocked for public signup and marketing email. Defaults to empty. Replace the list or send [] to clear.
+     */
+    #[JsonProperty('blockedSignupDomains'), ArrayType(['string'])]
+    public ?array $blockedSignupDomains;
 
     /**
      * @var ?bool $clickTrackingEnabled Whether to rewrite links through the click-tracking redirect.
@@ -90,6 +103,8 @@ class UpdateTrackingSettingsRequest extends JsonSerializableType
      * @param array{
      *   autoUtmEnabled?: ?bool,
      *   autoUtmSettings?: ?UpdateTrackingSettingsRequestAutoUtmSettings,
+     *   blockedSignupCountries?: ?array<string>,
+     *   blockedSignupDomains?: ?array<string>,
      *   clickTrackingEnabled?: ?bool,
      *   defaultAttributionWindowHours?: ?int,
      *   doubleOptInEnabled?: ?bool,
@@ -108,6 +123,8 @@ class UpdateTrackingSettingsRequest extends JsonSerializableType
     ) {
         $this->autoUtmEnabled = $values['autoUtmEnabled'] ?? null;
         $this->autoUtmSettings = $values['autoUtmSettings'] ?? null;
+        $this->blockedSignupCountries = $values['blockedSignupCountries'] ?? null;
+        $this->blockedSignupDomains = $values['blockedSignupDomains'] ?? null;
         $this->clickTrackingEnabled = $values['clickTrackingEnabled'] ?? null;
         $this->defaultAttributionWindowHours = $values['defaultAttributionWindowHours'] ?? null;
         $this->doubleOptInEnabled = $values['doubleOptInEnabled'] ?? null;
