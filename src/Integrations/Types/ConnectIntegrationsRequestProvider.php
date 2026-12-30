@@ -11,6 +11,7 @@ enum ConnectIntegrationsRequestProvider: string
     case LemonSqueezy = "lemon_squeezy";
     case Whop = "whop";
     case Revenuecat = "revenuecat";
+    case Waffo = "waffo";
     case Superwall = "superwall";
     case Adapty = "adapty";
     case Creem = "creem";

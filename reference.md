@@ -16602,7 +16602,7 @@ $client->integrations->activatePixel(
 <dl>
 <dd>
 
-Connects an API-key / webhook-secret integration: polar, paddle, dodo, agentaos, lemon_squeezy, whop, revenuecat, superwall, adapty, creem, chargebee, clerk, posthog, segment, mixpanel, amplitude, affonso, attio, or sparkloop. Credentials are validated, stored encrypted, and never returned. Lemon Squeezy creates a managed signed webhook when webhookSecret is omitted, or uses a caller-managed secret as fallback. Payment providers queue their initial revenue backfill, except RevenueCat, Superwall, and Adapty, which are webhook-only; Affonso queues its affiliate backfill; PostHog and Segment can optionally import event history. Mixpanel and Amplitude take only webhookSecret: Mixpanel syncs exported cohorts as mixpanel-<cohort> tags, and Amplitude streams events, user properties, and cohorts (amplitude-<cohort> tags). Attio registers its own webhook when inbound mappings are saved, so it takes no webhookSecret. SparkLoop registers its webhook in SparkLoop during connect and receives partner referrals for one publication (providerAccountId, required only when the account has several). Reconnecting replaces stored credentials. OAuth and app-install providers require the dashboard. Requires the integrations:manage scope.
+Connects an integration: polar, paddle, dodo, agentaos, lemon_squeezy, whop, revenuecat, waffo, superwall, adapty, creem, chargebee, clerk, posthog, segment, mixpanel, amplitude, affonso, attio, or sparkloop. Credentials are validated, stored encrypted, and never returned. Lemon Squeezy creates a managed signed webhook when webhookSecret is omitted, or uses a caller-managed secret as fallback. Payment providers queue their initial revenue backfill, except Waffo Pancake, RevenueCat, Superwall, and Adapty, which are webhook-only. Waffo requires only providerAccountId (STO_...), replaces the workspace store on change and returns revenueSyncQueued false. Add webhookUrl manually in Waffo Settings. Invalid store IDs return 400; Affonso queues its affiliate backfill; PostHog and Segment can optionally import event history. Mixpanel and Amplitude take only webhookSecret: Mixpanel syncs exported cohorts as mixpanel-<cohort> tags, and Amplitude streams events, user properties, and cohorts (amplitude-<cohort> tags). Attio registers its own webhook when inbound mappings are saved, so it takes no webhookSecret. SparkLoop registers its webhook in SparkLoop during connect and receives partner referrals for one publication (providerAccountId, required only when the account has several). Reconnecting replaces stored credentials. OAuth and app-install providers require the dashboard. Requires the integrations:manage scope.
 </dd>
 </dl>
 </dd>
@@ -16660,7 +16660,7 @@ $client->integrations->connect(
 <dl>
 <dd>
 
-**$providerAccountId:** `?string` — Provider account id: Paddle seller ID, Dodo business ID, Lemon Squeezy numeric store ID, Whop company ID, Creem store ID, or Chargebee site name. Polar and AgentaOS resolve it from the API key. RevenueCat resolves its project ID from the API key; pass it only when the key can access several projects. Superwall, Adapty, Mixpanel, and Amplitude do not use one. SparkLoop: the publication ID (pub_...), required only when the account has several publications.
+**$providerAccountId:** `?string` — Provider account id: Waffo Pancake store ID (STO_...), Paddle seller ID, Dodo business ID, Lemon Squeezy numeric store ID, Whop company ID, Creem store ID, or Chargebee site name. Polar and AgentaOS resolve it from the API key. RevenueCat resolves its project ID from the API key; pass it only when the key can access several projects. Superwall, Adapty, Mixpanel, and Amplitude do not use one. SparkLoop: the publication ID (pub_...), required only when the account has several publications.
     
 </dd>
 </dl>
@@ -16676,7 +16676,7 @@ $client->integrations->connect(
 <dl>
 <dd>
 
-**$webhookSecret:** `?string` — Signing secret of the provider webhook. Optional for lemon_squeezy managed provisioning and for sparkloop, and not used by attio; required for other providers. Lemon Squeezy manual secrets use 16-40 characters. For Chargebee, pass username:password. For RevenueCat, pass at least 16 characters: the authorization header value set on the RevenueCat webhook, or its HMAC signing secret. For Superwall, pass the webhook's whsec_ signing secret, the only credential it needs. For Adapty, pass at least 16 characters: the authorization header value set on the Adapty webhook. For Segment, use 16-153 UTF-8 bytes. For Mixpanel and Amplitude, choose a random value of 16-153 characters without spaces or colons: Mixpanel sends it as the Basic auth password of its webhook destination (any username), Amplitude in an X-Webhook-Secret header. For SparkLoop, omit it so Sequenzy authenticates deliveries with a secret in the webhook URL it registers, or pass the account's webhook authentication token to verify the SparkLoop-Token header instead.
+**$webhookSecret:** `?string` — Signing secret of the provider webhook. Optional for lemon_squeezy managed provisioning and for sparkloop, and unused by waffo and attio; required for other providers. Lemon Squeezy manual secrets use 16-40 characters. For Chargebee, pass username:password. For RevenueCat, pass at least 16 characters: the authorization header value set on the RevenueCat webhook, or its HMAC signing secret. For Superwall, pass the webhook's whsec_ signing secret, the only credential it needs. For Adapty, pass at least 16 characters: the authorization header value set on the Adapty webhook. For Segment, use 16-153 UTF-8 bytes. For Mixpanel and Amplitude, choose a random value of 16-153 characters without spaces or colons: Mixpanel sends it as the Basic auth password of its webhook destination (any username), Amplitude in an X-Webhook-Secret header. For SparkLoop, omit it so Sequenzy authenticates deliveries with a secret in the webhook URL it registers, or pass the account's webhook authentication token to verify the SparkLoop-Token header instead.
     
 </dd>
 </dl>
@@ -16700,7 +16700,7 @@ $client->integrations->connect(
 <dl>
 <dd>
 
-Stops Salesforce sync locally before revoking OAuth access, or disconnects Lemon Squeezy or SparkLoop before removing its managed webhook. On a Salesforce cleanup warning revoke access in Salesforce. Manual webhooks remain under your control. Requires integrations:manage; personal keys require owner or admin access. A cleanupWarning means ingestion is stopped but provider cleanup failed. For Lemon Squeezy, repeat this request to retry cleanup, including when the integration is already inactive. SparkLoop clears its stored credentials, so delete a leftover webhook in SparkLoop. Other providers require the dashboard. Existing subscribers and history are retained. No request body is required.
+Stops Waffo Pancake webhooks locally (remove your endpoint manually), stops Salesforce sync locally before revoking OAuth access, or disconnects Lemon Squeezy or SparkLoop before removing its managed webhook. On a Salesforce cleanup warning revoke access in Salesforce. Manual webhooks remain under your control. Requires integrations:manage; personal keys require owner or admin access. A cleanupWarning means ingestion is stopped but provider cleanup failed. For Lemon Squeezy, repeat this request to retry cleanup, including when the integration is already inactive. SparkLoop clears its stored credentials, so delete a leftover webhook in SparkLoop. Other providers require the dashboard. Existing subscribers and history are retained. No request body is required.
 </dd>
 </dl>
 </dd>
@@ -16732,7 +16732,7 @@ $client->integrations->disconnect(
 <dl>
 <dd>
 
-**$id:** `string` — Salesforce, Lemon Squeezy or SparkLoop integration ID.
+**$id:** `string` — Waffo Pancake, Salesforce, Lemon Squeezy or SparkLoop integration ID.
     
 </dd>
 </dl>
@@ -36207,6 +36207,64 @@ $client->team->cancelInvitation(
 </dl>
 </details>
 
+<details><summary><code>$client-&gt;team-&gt;getWorkspaceSso($request) -> ?WorkspaceSsoResult</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Requires a verified admin or owner personal key with team:read. Member personal keys are blocked when SSO is required. Returns browser setup links and redacted status.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->team->getWorkspaceSso(
+    new GetWorkspaceSsoRequest([
+        'companyId' => 'X-Company-Id',
+    ]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$companyId:** `string` — Explicit target workspace.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>$client-&gt;team-&gt;invite($request) -> ?InviteTeamResponse</code></summary>
 <dl>
 <dd>
@@ -36311,6 +36369,79 @@ Lists the company owner, team members, and pending or expired invitations.
 ```php
 $client->team->list();
 ```
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>$client-&gt;team-&gt;updateWorkspaceSso($request) -> ?WorkspaceSsoResult</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Requires a verified admin or owner personal key with team:manage. Member personal keys are blocked when SSO is required. Replacing a provider clears tests and identity links. Only the owner can rotate credentials, enforce a tested provider, disable enforcement or remove the provider. Each rotation step changes the revision and clears pending sign-ins while retaining grants and links. Disabling rotates the revision and clears pending sign-ins and grants.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```php
+$client->team->updateWorkspaceSso(
+    new UpdateWorkspaceSsoRequest([
+        'companyId' => 'X-Company-Id',
+        'body' => new WorkspaceSsoChangeZero([
+            'action' => WorkspaceSsoChangeZeroAction::Configure->value,
+            'provider' => new WorkspaceSsoMetadataMetadataUrl([
+                'metadataUrl' => 'metadataUrl',
+                'protocol' => WorkspaceSsoMetadataMetadataUrlProtocol::Saml->value,
+            ]),
+        ]),
+    ]),
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**$companyId:** `string` — Explicit target workspace.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**$request:** `WorkspaceSsoChangeZero|WorkspaceSsoChangeOne|WorkspaceSsoChangeAction` 
+    
 </dd>
 </dl>
 </dd>
