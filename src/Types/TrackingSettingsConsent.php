@@ -36,6 +36,12 @@ class TrackingSettingsConsent extends JsonSerializableType
     public ?bool $doubleOptInEnabled;
 
     /**
+     * @var ?bool $doubleOptInOneClick Allow confirmation from the email click in supported browsers for all valid workspace links. Some email scanners may confirm automatically. False requires a second click. Omit on update to keep the current value.
+     */
+    #[JsonProperty('doubleOptInOneClick')]
+    public ?bool $doubleOptInOneClick;
+
+    /**
      * @var ?string $doubleOptInRedirectUrl Where the hosted confirmation page sends subscribers after they confirm, as stored. Merge tags in its query string (such as `{{EMAIL}}`) are returned unfilled and are replaced with the confirming subscriber's values at redirect time. Null keeps them on the branded confirmation page.
      */
     #[JsonProperty('doubleOptInRedirectUrl')]
@@ -47,6 +53,7 @@ class TrackingSettingsConsent extends JsonSerializableType
      *   blockedSignupDomains?: ?array<string>,
      *   doubleOptInEmailId?: ?string,
      *   doubleOptInEnabled?: ?bool,
+     *   doubleOptInOneClick?: ?bool,
      *   doubleOptInRedirectUrl?: ?string,
      * } $values
      */
@@ -57,6 +64,7 @@ class TrackingSettingsConsent extends JsonSerializableType
         $this->blockedSignupDomains = $values['blockedSignupDomains'] ?? null;
         $this->doubleOptInEmailId = $values['doubleOptInEmailId'] ?? null;
         $this->doubleOptInEnabled = $values['doubleOptInEnabled'] ?? null;
+        $this->doubleOptInOneClick = $values['doubleOptInOneClick'] ?? null;
         $this->doubleOptInRedirectUrl = $values['doubleOptInRedirectUrl'] ?? null;
     }
 

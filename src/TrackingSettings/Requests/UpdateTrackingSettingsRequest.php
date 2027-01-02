@@ -52,6 +52,12 @@ class UpdateTrackingSettingsRequest extends JsonSerializableType
     public ?bool $doubleOptInEnabled;
 
     /**
+     * @var ?bool $doubleOptInOneClick Allow confirmation from the email click in supported browsers for all valid workspace links. Some email scanners may confirm automatically. False requires a second click. Omit on update to keep the current value.
+     */
+    #[JsonProperty('doubleOptInOneClick')]
+    public ?bool $doubleOptInOneClick;
+
+    /**
      * @var ?string $doubleOptInRedirectUrl Where the hosted confirmation page sends subscribers after they confirm. Must be an http(s) URL of at most 500 characters after normalization; a bare domain is normalized to https. The query string may contain the merge tags `{{EMAIL}}`, `{{FIRST_NAME}}`, `{{LAST_NAME}}`, `{{SUBSCRIBER_ID}}`, `{{LISTS}}` and `{{TAGS}}` (`{{LISTS}}` is the names of the public lists the signup joins and `{{TAGS}}` the tags it applied, both comma-separated). They are replaced with the confirming subscriber's URL-encoded values at redirect time and are empty when a value is unknown, for example `https://example.com/welcome?name={{FIRST_NAME}}&email={{EMAIL}}`. Merge tags outside the query string and any other placeholders are left as written. Null (or an empty string) clears it, keeping subscribers on the confirmation page branded with the company's name, logo, and colors.
      */
     #[JsonProperty('doubleOptInRedirectUrl')]
@@ -108,6 +114,7 @@ class UpdateTrackingSettingsRequest extends JsonSerializableType
      *   clickTrackingEnabled?: ?bool,
      *   defaultAttributionWindowHours?: ?int,
      *   doubleOptInEnabled?: ?bool,
+     *   doubleOptInOneClick?: ?bool,
      *   doubleOptInRedirectUrl?: ?string,
      *   emailContentStorageEnabled?: ?bool,
      *   openTrackingEnabled?: ?bool,
@@ -128,6 +135,7 @@ class UpdateTrackingSettingsRequest extends JsonSerializableType
         $this->clickTrackingEnabled = $values['clickTrackingEnabled'] ?? null;
         $this->defaultAttributionWindowHours = $values['defaultAttributionWindowHours'] ?? null;
         $this->doubleOptInEnabled = $values['doubleOptInEnabled'] ?? null;
+        $this->doubleOptInOneClick = $values['doubleOptInOneClick'] ?? null;
         $this->doubleOptInRedirectUrl = $values['doubleOptInRedirectUrl'] ?? null;
         $this->emailContentStorageEnabled = $values['emailContentStorageEnabled'] ?? null;
         $this->openTrackingEnabled = $values['openTrackingEnabled'] ?? null;

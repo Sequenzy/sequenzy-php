@@ -14,7 +14,13 @@ class ShopifyPriceDropSettings extends JsonSerializableType
     public ?float $cooldownDays;
 
     /**
-     * @var ?bool $enabled Whether price-drop events fire for this store (default true).
+     * @var ?bool $defaultEmailEnabled Whether active subscribers get a built-in email when no sequence handles a price drop. Stays `false` until the store turns it on. Sending `true` without `enabled` also turns price-drop events, and the sequences they start, back on.
+     */
+    #[JsonProperty('defaultEmailEnabled')]
+    public ?bool $defaultEmailEnabled;
+
+    /**
+     * @var ?bool $enabled Whether price-drop events fire and start sequences for this store (default true). Sending `true` also turns the built-in email on unless `defaultEmailEnabled` is `false`; sending `false` turns both off.
      */
     #[JsonProperty('enabled')]
     public ?bool $enabled;
@@ -34,6 +40,7 @@ class ShopifyPriceDropSettings extends JsonSerializableType
     /**
      * @param array{
      *   cooldownDays?: ?float,
+     *   defaultEmailEnabled?: ?bool,
      *   enabled?: ?bool,
      *   lookbackDays?: ?float,
      *   minPercent?: ?float,
@@ -43,6 +50,7 @@ class ShopifyPriceDropSettings extends JsonSerializableType
         array $values = [],
     ) {
         $this->cooldownDays = $values['cooldownDays'] ?? null;
+        $this->defaultEmailEnabled = $values['defaultEmailEnabled'] ?? null;
         $this->enabled = $values['enabled'] ?? null;
         $this->lookbackDays = $values['lookbackDays'] ?? null;
         $this->minPercent = $values['minPercent'] ?? null;
